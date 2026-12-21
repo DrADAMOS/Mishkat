@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>مشكاة | النسخة المصغّرة</title>
+<title>مِشكاة | النسخة المصغّرة</title>
 <meta name="application-name" content="مشكاة">
 <meta name="description" content="مشكاة — نسخة مصغّرة تضم القرآن الكريم وإعرابه، ومنازل القمر، وسن التكليف، وتحويل التواريخ، ورؤية الهلال.">
 
@@ -519,7 +519,7 @@ body[data-tool="home"] .home-card:hover b{color:#f4e8cf!important}
   margin-top:-15px;
   color:rgba(211,199,166,.48);
   font-family:"Cairo","Segoe UI",sans-serif;
-  font-size:.68rem;
+  font-size:.54rem;
   font-weight:300;
   letter-spacing:.035em;
   line-height:1.6;
@@ -776,31 +776,105 @@ body[data-theme-locked="emerald"]{
   }
 }
 
+/* ===== Mishkat splash v2: lamp in a niche ===== */
+#mishkatSplash{
+  --ms-night:#06110d;--ms-deep:#0d2a20;--ms-lamp:#f2c96b;--ms-lamp-soft:#ffe2a0;--ms-brass:#b99a5b;--ms-paper:#f4ead3;
+  gap:0;justify-content:center;overflow-y:auto;
+  padding:clamp(16px,3.5vh,36px) 20px 16px;
+  background:
+    radial-gradient(58% 44% at 50% 34%,rgba(242,201,107,.20),transparent 72%),
+    radial-gradient(120% 80% at 50% 118%,rgba(31,90,67,.38),transparent 60%),
+    var(--ms-night);
+}
+#mishkatSplash::before{
+  content:"";position:absolute;inset:0;border:0;border-radius:0;pointer-events:none;opacity:.10;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23c9a96a' stroke-width='1'%3E%3Crect x='18' y='18' width='36' height='36'/%3E%3Crect x='18' y='18' width='36' height='36' transform='rotate(45 36 36)'/%3E%3C/g%3E%3C/svg%3E");
+  -webkit-mask-image:radial-gradient(ellipse at 50% 42%,transparent 22%,#000 82%);
+  mask-image:radial-gradient(ellipse at 50% 42%,transparent 22%,#000 82%);
+}
+#mishkatSplash::after{display:none}
+#mishkatSplash .ms-basmala{
+  position:relative;z-index:1;margin:0 0 clamp(4px,1.4vh,14px);
+  font-family:"Amiri Quran","Amiri",serif;font-size:1.05rem;color:var(--ms-brass);
+}
+#mishkatSplash .ms-stage{position:relative;z-index:1;width:min(520px,100%);display:flex;flex-direction:column;align-items:center;text-align:center}
+.ms-niche{width:clamp(128px,25vh,224px);aspect-ratio:240/320;margin:0 auto 4px}
+.ms-niche svg{width:100%;height:100%;display:block;overflow:visible}
+.ms-glow{animation:ms-breathe 6s ease-in-out infinite}
+.ms-flame{animation:ms-flicker 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 90%}
+@keyframes ms-breathe{0%,100%{opacity:.78}50%{opacity:1}}
+@keyframes ms-flicker{0%,100%{transform:scale(1,1)}45%{transform:scale(.95,1.06)}72%{transform:scale(1.03,.97)}}
+@media(prefers-reduced-motion:reduce){.ms-glow,.ms-flame{animation:none}}
+#mishkatSplash .ms-title{
+  font-family:"Amiri",serif;font-weight:700;font-size:clamp(3.4rem,9vh,5.2rem);line-height:1.12;
+  color:var(--ms-paper);text-shadow:0 0 36px rgba(242,201,107,.38);
+  padding:2px 20px;margin:0;
+}
+#mishkatSplash .ms-sub{margin:2px 0 0;color:var(--ms-brass);font-size:.86rem;font-weight:700;letter-spacing:0}
+#mishkatSplash .ms-tagline{margin:clamp(8px,1.8vh,16px) 0 0;font-family:"Amiri",serif;font-size:1.3rem;font-weight:700;color:#ecd7a0}
+#mishkatSplash .ms-topics{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;margin:clamp(8px,1.8vh,16px) 0 clamp(14px,3vh,26px);padding:0;color:#aebdb3;font-size:.82rem}
+#mishkatSplash .ms-topics li{padding:2px 14px;border-inline-start:1px solid rgba(185,154,91,.38)}
+#mishkatSplash .ms-topics li:first-child{border-inline-start:0}
+#mishkatSplash .mishkat-enter{
+  border:0;border-radius:999px;padding:13px 40px;background:var(--ms-lamp);color:#1b1505;
+  font-family:inherit;font-size:1rem;font-weight:800;cursor:pointer;
+  box-shadow:inset 0 0 0 1px rgba(255,236,190,.7),0 10px 34px rgba(242,201,107,.26);
+  transition:background .18s,box-shadow .18s,transform .18s;
+}
+#mishkatSplash .mishkat-enter:hover{background:var(--ms-lamp-soft);box-shadow:inset 0 0 0 1px rgba(255,244,214,.9),0 12px 42px rgba(242,201,107,.42);transform:translateY(-1px)}
+#mishkatSplash .mishkat-enter:focus-visible{outline:2px solid var(--ms-lamp-soft);outline-offset:4px}
+#mishkatSplash .ms-verse{position:relative;z-index:1;margin:clamp(14px,3vh,28px) 0 0;text-align:center}
+#mishkatSplash .ms-verse p{margin:0;font-family:"Amiri Quran","Amiri",serif;font-size:1.12rem;line-height:1.9;color:#cdb985}
+#mishkatSplash .ms-verse small{display:block;margin-top:2px;font-size:.7rem;color:rgba(205,185,133,.55)}
+#mishkatSplash .mishkat-credit{margin-top:6px;font-size:.48rem;opacity:.62}
+@media(max-height:620px){#mishkatSplash .ms-topics{display:none}.ms-niche{width:112px}}
+@media(max-width:480px){#mishkatSplash .ms-tagline{font-size:1.15rem}#mishkatSplash .ms-topics li{padding:2px 10px}}
 </style>
 </head>
 <body class="theme-emerald" data-theme-locked="emerald">
 
 <div id="mishkatSplash" class="mishkat-splash" role="dialog" aria-modal="true" aria-labelledby="mishkatSplashTitle">
-  <div class="mishkat-splash-card">
-    <div class="mishkat-splash-emblem" aria-hidden="true">
-      <svg viewBox="0 0 120 140" role="presentation">
-        <path d="M18 126V58C18 31 36 12 60 8c24 4 42 23 42 50v68" fill="none" stroke="currentColor" stroke-width="2"/>
-        <path d="M30 126V61c0-19 12-34 30-39 18 5 30 20 30 39v65" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".72"/>
-        <path d="M44 126V65c0-10 6-19 16-23 10 4 16 13 16 23v61" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".58"/>
-        <path d="M60 43v17m-9-8h18M48 126V91h24v35" fill="none" stroke="currentColor" stroke-width="1.4"/>
-        <circle cx="60" cy="78" r="7" fill="currentColor" opacity=".22"/>
-        <path d="M60 70l3 6 7 2-7 3-3 7-3-7-7-3 7-2z" fill="currentColor"/>
-        <path d="M12 126h96M24 134h72" stroke="currentColor" stroke-width="1.5" opacity=".7"/>
+  <div class="mishkat-splash-foot ms-basmala">بسم الله الرحمن الرحيم</div>
+  <div class="ms-stage">
+    <div class="ms-niche" aria-hidden="true">
+      <svg viewBox="0 0 240 320" role="presentation">
+        <defs>
+          <radialGradient id="msInner" cx="50%" cy="46%" r="62%">
+            <stop offset="0" stop-color="#f6d98b" stop-opacity=".50"/>
+            <stop offset=".38" stop-color="#b98a34" stop-opacity=".24"/>
+            <stop offset="1" stop-color="#0d2a20" stop-opacity=".92"/>
+          </radialGradient>
+          <radialGradient id="msLight" cx="50%" cy="50%" r="50%">
+            <stop offset="0" stop-color="#ffe9b0" stop-opacity=".95"/>
+            <stop offset=".3" stop-color="#f2c96b" stop-opacity=".45"/>
+            <stop offset="1" stop-color="#f2c96b" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="msFlame" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff6d2"/><stop offset="1" stop-color="#f2c96b"/>
+          </linearGradient>
+          <clipPath id="msClip"><path d="M38 312V144C38 96 76 54 120 30C164 54 202 96 202 144V312Z"/></clipPath>
+        </defs>
+        <path d="M20 312V140C20 84 64 34 120 6C176 34 220 84 220 140V312Z" fill="#0a1d16" stroke="#b99a5b" stroke-width="1.6"/>
+        <path d="M28 312V142C28 90 70 44 120 18C170 44 212 90 212 142V312" fill="none" stroke="#b99a5b" stroke-width=".8" opacity=".45"/>
+        <path d="M38 312V144C38 96 76 54 120 30C164 54 202 96 202 144V312Z" fill="url(#msInner)" stroke="#b99a5b" stroke-width="1" opacity=".95"/>
+        <g clip-path="url(#msClip)"><circle class="ms-glow" cx="120" cy="146" r="104" fill="url(#msLight)"/></g>
+        <line x1="120" y1="32" x2="120" y2="97" stroke="#b99a5b" stroke-width="1.2"/>
+        <path d="M111 105L114 97H126L129 105Z" fill="#b99a5b"/>
+        <path d="M106 106H134C138 118 140 128 138 142C135 160 126 170 120 172C114 170 105 160 102 142C100 128 102 118 106 106Z" fill="rgba(255,226,160,.20)" stroke="#e6c77c" stroke-width="1.4"/>
+        <path d="M103 124Q120 130 137 124" fill="none" stroke="#b99a5b" stroke-width=".9" opacity=".7"/>
+        <path class="ms-flame" d="M120 124C126 134 129 140 127 148C125 155 115 155 113 148C111 140 114 134 120 124Z" fill="url(#msFlame)"/>
+        <path d="M120 172V181" stroke="#b99a5b" stroke-width="1.2"/><circle cx="120" cy="185" r="3.2" fill="#b99a5b"/>
+        <ellipse cx="120" cy="306" rx="62" ry="6" fill="#f2c96b" opacity=".22"/>
+        <path d="M10 312H230M0 320H240" stroke="#b99a5b" stroke-width="1.4" opacity=".7"/>
       </svg>
     </div>
-    <div class="mishkat-splash-overline">الموسوعة الإسلامية الشاملة</div>
-    <button type="button" id="mishkatSplashTitle" class="mishkat-splash-title" aria-label="الدخول إلى مشكاة" onclick="window.mishkatEnter()">مِشكاة</button>
-    <div class="mishkat-splash-rule"></div>
-    <p class="mishkat-splash-tagline">نورٌ للمعرفة، ودليلٌ للعبادة</p>
-    <p class="mishkat-splash-desc">القرآن الكريم، والإعراب، والعبادات، والتقويم الإسلامي في مكان واحد.</p>
+    <button type="button" id="mishkatSplashTitle" class="mishkat-splash-title ms-title" aria-label="الدخول إلى مشكاة" onclick="window.mishkatEnter()">مِشكاة</button>
+    <p class="ms-sub">الموسوعة الإسلامية الشاملة</p>
+    <p class="ms-tagline">نورٌ للمعرفة، ودليلٌ للعبادة</p>
+    <ul class="ms-topics"><li>القرآن الكريم</li><li>الإعراب</li><li>العبادات</li><li>التقويم الإسلامي</li></ul>
     <button type="button" class="mishkat-enter" onclick="dismissMishkatSplash()">الدخول إلى مشكاة</button>
   </div>
-  <div class="mishkat-splash-foot">بسم الله الرحمن الرحيم</div>
+  <div class="ms-verse"><p>﴿مَثَلُ نُورِهِ كَمِشْكَاةٍ فِيهَا مِصْبَاحٌ﴾</p><small>سورة النور، الآية ٣٥</small></div>
   <div class="mishkat-credit" aria-label="من إعداد د. أحمد حمودي">من إعداد د. أحمد حمودي</div>
 </div>
 <script>
@@ -818,7 +892,7 @@ document.addEventListener('keydown',function(e){
 <div class="no-print">
   <header class="topbar">
     <div>
-      <a href="#p-home" id="mishkatHomeLink" class="brand mishkat-wordmark mishkat-brand-button" role="button" aria-label="العودة إلى الصفحة الرئيسية — مشكاة">مشكاة</a>
+      <a href="#p-home" id="mishkatHomeLink" class="brand mishkat-wordmark mishkat-brand-button" role="button" aria-label="العودة إلى الصفحة الرئيسية — مشكاة">مِشكاة</a>
       <div class="top-meta" id="dayTag">جارٍ جلب التاريخ الهجري…</div>
     </div>
     <div class="theme-row">
@@ -923,8 +997,7 @@ document.addEventListener('keydown',function(e){
           <div class="field"><label>التاريخ الميلادي</label><input id="mz_g" type="date" onchange="inspectManazilGreg()"></div>
           <div class="field"><label>تعديل الهلال (فرق الأفق)</label><select id="mz_off" onchange="renderManazil()"><option value="-1">-١ يوم</option><option value="0" selected>معتمد (٠)</option><option value="1">+١ يوم</option></select></div>
           <div class="field" style="display:flex;align-items:end"><button class="btn" onclick="inspectManazilGreg()">فحص اليوم</button></div>
-        </div>
-        <div id="mz_hijri_box" class="grid3" style="display:none">
+        </div>        <div id="mz_hijri_box" class="grid3" style="display:none">
           <div class="field"><label>اليوم الهجري</label><input id="mz_hd" type="number" min="1" max="30" value="4"></div>
           <div class="field"><label>الشهر الهجري</label><select id="mz_hm"></select></div>
           <div class="field"><label>السنة الهجرية</label><div style="display:flex;gap:6px"><input id="mz_hy" type="number" value="1448"><button class="btn" onclick="inspectManazilHijri()">فحص</button></div></div>
@@ -997,7 +1070,8 @@ document.addEventListener('keydown',function(e){
       </div>
 
       <div class="panel" id="p-maqsoomeen">
-        <div id="inf_out"></div>      </div>
+        <div id="inf_out"></div>
+      </div>
 
       <div class="panel" id="p-mafatih">
         <div class="maf-cats" id="maf_cats"></div>
@@ -1922,8 +1996,7 @@ function renderIrab(){
 const INFALLIBLE_DETAILS=[
 {intro:'نشأ في بني هاشم بمكة، وتربّى في بيت عبد المطلب، ثم كفله أبو طالب. ارتبطت بدايات الدعوة بمواجهة الوثنية والاضطهاد، ثم كانت الهجرة إلى يثرب نقطة تحول في بناء الجماعة الإسلامية.',role:'قاد المجتمع الإسلامي في المدينة، وأدار شؤون الدولة والصلح والحرب، وأرسى مرجعية القرآن والتعليم والعبادة. وتعرض سيرته مراحل الدعوة المكية، والهجرة، وبناء المسجد والمؤاخاة، والعهود والرسائل، ثم حجة الوداع.',legacy:'القرآن الكريم هو المعجزة المركزية في سيرته، وتُنسب إليه السنة النبوية قولاً وفعلاً وتقريراً. ينبغي عند دراسة الروايات التمييز بين نص القرآن، والحديث المسند، والأخبار التاريخية.',events:['الدعوة في مكة ثم الهجرة إلى المدينة سنة 1 هـ','بناء المجتمع والدولة في المدينة','حجة الوداع ووفاته سنة 11 هـ']},
 {intro:'هاشمي قرشي، ابن أبي طالب وفاطمة بنت أسد، نشأ في كنف النبي ﷺ منذ صغره بحسب الروايات الإمامية، وكان من أوائل من آمنوا به. جمع في سيرته بين القرابة النبوية والمشاركة المبكرة في الدعوة.',role:'شارك في أحداث صدر الإسلام، وعُرف في المصادر بخطبه وقضائه وعلمه وشجاعته. تولّى الخلافة سنة 35 هـ في مرحلة اتسمت بالاضطراب السياسي، وواجه وقائع الجمل وصفين والنهروان، مع اختلاف المؤرخين في تفسير أسبابها وتفاصيلها.',legacy:'تُنسب إليه خطب ورسائل وحِكم جُمعت لاحقاً في نهج البلاغة؛ والكتاب جامعٌ لاحق لا يُعامل كل نص فيه على أنه ثابت السند دون فحص. اغتيل في الكوفة سنة 40 هـ ودُفن في النجف وفق المشهور الإمامي.',events:['إسلامه ومشاركته في بدايات الدعوة','توليه الخلافة سنة 35 هـ','وقائع الجمل وصفين والنهروان','استشهاده سنة 40 هـ']},
-{intro:'ابنة النبي محمد ﷺ من خديجة، وزوجة علي بن أبي طالب، وأم الحسن والحسين وزينب وأم كلثوم في المشهور. عاشت طفولة الدعوة في مكة وشهدت أذى قريش والهجرة وتأسيس المجتمع في المدينة.',role:'كان لها حضور في بيت النبوة وفي نقل الحديث والرواية، وتعرضت بعد وفاة أبيها لمسائل الإرث وفدك والبيعة، وهي موضوعات ترويها المصادر بطرائق وتفاصيل مختلفة. تُقرأ أخبارها مع مراعاة اختلاف الروايات في تاريخ الوفاة وملابساتها.',legacy:'تمثل في الذاكرة الإسلامية نموذجاً للعبادة والزهد ومكانة أهل البيت. ومن النصوص المنسوبة إليها خطبتها المعروفة بخطبة فدك، وتحتاج دراسة نصوصها إلى مقارنة طرق النقل.',events:['الزواج من علي بن أبي طالب','ولادة الحسن والحسين','وفاتها بعد النبي ﷺ سنة 11 هـ على المشهور']},
-{intro:'أبو محمد الحسن بن علي، سبط النبي وابن علي وفاطمة، وُلد في المدينة سنة 3 هـ. تربّى في بيت النبوة، وتذكر المصادر فضائله ومكانته بين أهل البيت.',role:'تولى الإمامة بعد أبيه وفق الاعتقاد الإمامي، وبويع له في العراق. انتهت المواجهة السياسية مع معاوية بالصلح سنة 41 هـ؛ وتختلف القراءات التاريخية في شروط الصلح وتفسير دوافعه، بينما تبرز الرواية الإمامية اختياره حقن الدماء وحفظ الجماعة.',legacy:'تذكر المصادر علمه وحلمه وكرمه وعبادته. توفي في المدينة سنة 49 أو 50 هـ بحسب اختلاف النقل، وتذكر مصادر إمامية خبر تسميمه، بينما تختلف الروايات التاريخية في تعيين المسؤول والظروف.',events:['ولادته سنة 3 هـ','توليه الإمامة والخلافة بعد علي','صلح سنة 41 هـ','وفاته في المدينة سنة 49/50 هـ']},
+{intro:'ابنة النبي محمد ﷺ من خديجة، وزوجة علي بن أبي طالب، وأم الحسن والحسين وزينب وأم كلثوم في المشهور. عاشت طفولة الدعوة في مكة وشهدت أذى قريش والهجرة وتأسيس المجتمع في المدينة.',role:'كان لها حضور في بيت النبوة وفي نقل الحديث والرواية، وتعرضت بعد وفاة أبيها لمسائل الإرث وفدك والبيعة، وهي موضوعات ترويها المصادر بطرائق وتفاصيل مختلفة. تُقرأ أخبارها مع مراعاة اختلاف الروايات في تاريخ الوفاة وملابساتها.',legacy:'تمثل في الذاكرة الإسلامية نموذجاً للعبادة والزهد ومكانة أهل البيت. ومن النصوص المنسوبة إليها خطبتها المعروفة بخطبة فدك، وتحتاج دراسة نصوصها إلى مقارنة طرق النقل.',events:['الزواج من علي بن أبي طالب','ولادة الحسن والحسين','وفاتها بعد النبي ﷺ سنة 11 هـ على المشهور']},{intro:'أبو محمد الحسن بن علي، سبط النبي وابن علي وفاطمة، وُلد في المدينة سنة 3 هـ. تربّى في بيت النبوة، وتذكر المصادر فضائله ومكانته بين أهل البيت.',role:'تولى الإمامة بعد أبيه وفق الاعتقاد الإمامي، وبويع له في العراق. انتهت المواجهة السياسية مع معاوية بالصلح سنة 41 هـ؛ وتختلف القراءات التاريخية في شروط الصلح وتفسير دوافعه، بينما تبرز الرواية الإمامية اختياره حقن الدماء وحفظ الجماعة.',legacy:'تذكر المصادر علمه وحلمه وكرمه وعبادته. توفي في المدينة سنة 49 أو 50 هـ بحسب اختلاف النقل، وتذكر مصادر إمامية خبر تسميمه، بينما تختلف الروايات التاريخية في تعيين المسؤول والظروف.',events:['ولادته سنة 3 هـ','توليه الإمامة والخلافة بعد علي','صلح سنة 41 هـ','وفاته في المدينة سنة 49/50 هـ']},
 {intro:'أبو عبد الله الحسين بن علي، سبط النبي وابن علي وفاطمة، وُلد في المدينة سنة 4 هـ. عاش في بيت النبوة وشهد التحولات السياسية التي أعقبت وفاة جده ثم والده وأخيه.',role:'رفض مبايعة يزيد وفق الرواية المشهورة، وغادر المدينة إلى مكة ثم اتجه نحو العراق بعد ورود كتب أهل الكوفة. انتهت رحلته بمقتله في كربلاء يوم عاشوراء سنة 61 هـ مع جماعة من أهل بيته وأصحابه.',legacy:'أصبحت واقعة كربلاء محوراً مركزياً في الذاكرة الشيعية والإسلامية، وتُدرس من خلال روايات تاريخية متعددة، منها روايات أبي مخنف كما حفظتها مصادر لاحقة، وروايات الإرشاد وإعلام الورى وكشف الغمة. ينبغي التفريق بين أصل الحدث والتفاصيل التي تتفاوت أسانيدها.',events:['خروجه من المدينة سنة 60 هـ','مسيرته إلى العراق','واقعة كربلاء 10 محرم 61 هـ']},
 {intro:'أبو محمد علي بن الحسين، المعروف بزين العابدين والسجاد، ابن الحسين بن علي. شهد واقعة كربلاء وكان مريضاً فلم يشارك في القتال، ثم حملت مرحلة ما بعد الواقعة شهادته وروايته للأحداث.',role:'برز في المدينة في العبادة والتعليم ورواية الحديث، وعاش في زمن سلطات أموية متعاقبة. تذكر المصادر أدعيته ومواقفه في تربية النفس والحقوق، كما تنسب إليه رسالة الحقوق والصحيفة السجادية مع اختلاف البحث في طرق جمع النصوص ونسبتها التفصيلية.',legacy:'أثره بارز في التراث الدعائي والأخلاقي والفقهي. توفي سنة 94 أو 95 هـ في المدينة، وتذكر المصادر الإمامية خبر وفاته مسموماً، ودُفن في البقيع.',events:['شهود كربلاء سنة 61 هـ','مرحلة ما بعد كربلاء والعودة إلى المدينة','وفاته سنة 94/95 هـ']},
 {intro:'أبو جعفر محمد بن علي، الباقر، ابن علي بن الحسين. عاش في المدينة في أواخر العصر الأموي، وتصفه المصادر بسعة العلم وعمق المعرفة، ومن هنا جاء لقبه «الباقر».',role:'شهدت حياته اتساع حلقات التعليم والرواية في المدينة، وتُنسب إليه أجوبة في التفسير والفقه والكلام. كان من أبرز من مهّدوا للمدرسة العلمية التي اتسعت في زمن ابنه جعفر الصادق.',legacy:'تُدرس مروياته في الحديث والتفسير والفقه ضمن مصادر الإمامية، مع أهمية فحص أسانيد كل رواية على حدة. توفي سنة 114 هـ في المدينة بحسب المشهور، وتذكر المصادر الإمامية خبر تسميمه.',events:['نشأته في المدينة','نشاطه العلمي والروايي في العصر الأموي','وفاته سنة 114 هـ']},
@@ -1996,7 +2069,8 @@ IrabQuranModule.init({
   };
 
   window.mishkatGoHome=function(){
-    try{      if(typeof window.goHomeTool==='function'){
+    try{
+      if(typeof window.goHomeTool==='function'){
         window.goHomeTool();
       }else{
         document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
