@@ -37,7 +37,7 @@
 - افتح `https://dradamos.github.io/Mishkat/Mishkat-Mini.html` عبر HTTPS.
 - على Chrome/Edge استخدم خيار تثبيت التطبيق من زر **تثبيت مشكاة** أو من قائمة المتصفح.
 - على الهاتف يمكن اختيار **إضافة إلى الشاشة الرئيسية**.
-- الملفات المطلوبة للـPWA: `service-worker.js`, `manifest.webmanifest`, و`mishkat-icon.svg`.
+- الملفات المطلوبة للـPWA: `service-worker.js`, `manifest.webmanifest`, `mishkat-icon.svg`، وأيقونتا PNG بالمقاسين 192 و512.
 
 ## التخزين والخصوصية
 

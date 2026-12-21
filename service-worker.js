@@ -6,6 +6,8 @@ const SHELL = [
   APP,
   new URL('./manifest.webmanifest', self.registration.scope).href,
   new URL('./mishkat-icon.svg', self.registration.scope).href,
+  new URL('./mishkat-icon-192.png', self.registration.scope).href,
+  new URL('./mishkat-icon-512.png', self.registration.scope).href,
 ];
 
 self.addEventListener('install', event => {
