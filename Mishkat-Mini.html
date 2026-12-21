@@ -5,7 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>مِشكاة | النسخة المصغّرة</title>
 <meta name="application-name" content="مشكاة">
-<meta name="description" content="مشكاة — نسخة مصغّرة تضم القرآن الكريم وإعرابه، ومنازل القمر، وسن التكليف، وتحويل التواريخ، ورؤية الهلال.">
+<meta name="theme-color" content="#061410">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./mishkat-icon.svg" type="image/svg+xml">
+
+<meta name="description" content="مِشكاة — النسخة المصغّرة من الموسوعة الإسلامية. تدعم التخزين المحلي والعمل دون اتصال بعد تجهيز الحزمة.">
 
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -902,7 +909,11 @@ document.addEventListener('keydown',function(e){
       </button>
     </div>
   </header>
-  <div id="offlineBar" class="offline-bar" role="status" aria-live="polite"><span id="offlineState">تهيئة التخزين المحلي…</span><span id="offlineMeta">يلزم الإنترنت عند التشغيل الأول لتحميل البيانات؛ وما يُحمّل يُحفظ محلياً لهذا المتصفح</span></div>
+  <div id="offlineBar" class="offline-bar" role="status" aria-live="polite">
+    <span id="offlineState">تهيئة التخزين المحلي…</span>
+    <span id="offlineMeta">نزّل حزمة البيانات مرة واحدة لاستخدام الأدوات دون إنترنت</span>
+    <button type="button" id="pwaInstallBtn" class="btn btn-alt" style="display:none;padding:5px 10px;font-size:.74rem;white-space:nowrap" onclick="installMishkatPWA()">تثبيت مشكاة</button>
+  </div>
 
   <main class="shell">
     <aside class="sidebar" id="sidebar"></aside>
@@ -987,7 +998,6 @@ document.addEventListener('keydown',function(e){
         </div>
         <div id="ev_out"></div>
       </div>
-
       <div class="panel" id="p-manazil">
         <div class="grid2" style="margin-bottom:10px">
           <button type="button" class="theme-btn active" id="mz_tab_g" onclick="setMzMode('greg')">حسب التاريخ الميلادي</button>
@@ -997,7 +1007,8 @@ document.addEventListener('keydown',function(e){
           <div class="field"><label>التاريخ الميلادي</label><input id="mz_g" type="date" onchange="inspectManazilGreg()"></div>
           <div class="field"><label>تعديل الهلال (فرق الأفق)</label><select id="mz_off" onchange="renderManazil()"><option value="-1">-١ يوم</option><option value="0" selected>معتمد (٠)</option><option value="1">+١ يوم</option></select></div>
           <div class="field" style="display:flex;align-items:end"><button class="btn" onclick="inspectManazilGreg()">فحص اليوم</button></div>
-        </div>        <div id="mz_hijri_box" class="grid3" style="display:none">
+        </div>
+        <div id="mz_hijri_box" class="grid3" style="display:none">
           <div class="field"><label>اليوم الهجري</label><input id="mz_hd" type="number" min="1" max="30" value="4"></div>
           <div class="field"><label>الشهر الهجري</label><select id="mz_hm"></select></div>
           <div class="field"><label>السنة الهجرية</label><div style="display:flex;gap:6px"><input id="mz_hy" type="number" value="1448"><button class="btn" onclick="inspectManazilHijri()">فحص</button></div></div>
@@ -1051,7 +1062,14 @@ document.addEventListener('keydown',function(e){
           <div class="field"><label>اختر السورة (الرسم العثماني)</label><select id="qr_surah" onchange="showSurah()"></select></div>
           <div class="field"><label>بحث بالرسم القرآني</label><div style="display:flex;gap:6px"><input id="qr_q" class="quran-text" style="font-size:1.05rem;line-height:1.5" placeholder="مثال: قرءان، صلوة، ٱلرَّحْمَٰنِ…" onkeydown="if(event.key==='Enter')searchQuran()"><button class="btn" onclick="searchQuran()">بحث</button></div></div>
         </div>
-        <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 12px;flex-wrap:wrap"><div><b>القرآن دون اتصال</b><div style="font-size:.78rem;color:var(--muted)">نزّل النص العثماني مرة واحدة ليبقى متاحاً دون إنترنت. الترتيل الصوتي يحتاج تنزيله منفصلاً.</div></div><button type="button" class="btn btn-alt" onclick="downloadQuranForOffline()">تنزيل نص القرآن</button></div>
+        <div class="card" style="display:flex;flex-direction:column;gap:9px;margin:4px 0 12px">
+          <div><b>تجهيز مشكاة للعمل دون إنترنت</b><div style="font-size:.78rem;color:var(--muted)">نزّل نص القرآن وبيانات كتاب الإعراب المحدد لجميع السور، واحفظ صفحة التطبيق لتعمل لاحقاً دون اتصال. الترتيل الصوتي غير مشمول.</div></div>
+          <div class="grid2" style="align-items:center">
+            <button type="button" class="btn" id="offlinePackBtn" onclick="prepareOfflinePack()">تنزيل حزمة العمل دون إنترنت</button>
+            <button type="button" class="btn btn-alt" onclick="downloadQuranForOffline()">تنزيل نص القرآن فقط</button>
+          </div>
+          <div id="offlinePackProgress" role="status" aria-live="polite" style="font-size:.78rem;color:var(--muted)">اختر تنزيل الحزمة قبل مغادرة الاتصال بالإنترنت.</div>
+        </div>
         <div class="grid2" style="margin-bottom:12px">
           <div class="field" style="margin:0"><label>نوع الرسم</label><select id="qr_script" onchange="onScriptChange()"><option value="uthmani">الرسم القرآني (قرءان، صلوة)</option><option value="inclusive">شامل (قرآني + إملائي)</option><option value="tashkeel">بالتشكيل العثماني</option></select></div>
           <div class="field" style="margin:0"><label>نطاق المطابقة</label><select id="qr_mode"><option value="partial">جزء من كلمة</option><option value="exact">كلمة مستقلة</option></select></div>
@@ -1452,7 +1470,7 @@ function openOfflineDb(){
 async function offlineGet(url){const db=await openOfflineDb();if(db){try{return await new Promise(resolve=>{const r=db.transaction(OFFLINE_STORE,'readonly').objectStore(OFFLINE_STORE).get(url);r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>resolve(null);});}catch{}}try{return JSON.parse(localStorage.getItem(OFFLINE_LS)||'{}')[url]||null;}catch{return null;}}
 async function offlinePut(entry){let saved=false;const db=await openOfflineDb();if(db){try{await new Promise((resolve,reject)=>{const tx=db.transaction(OFFLINE_STORE,'readwrite');tx.objectStore(OFFLINE_STORE).put(entry);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});saved=true;}catch{}}if(!saved){try{const all=JSON.parse(localStorage.getItem(OFFLINE_LS)||'{}');all[entry.url]=entry;localStorage.setItem(OFFLINE_LS,JSON.stringify(all));saved=true;}catch{}}if(saved){offlineLastSaved=entry.savedAt||Date.now();try{localStorage.setItem('islamic-tools-last-saved',String(offlineLastSaved));}catch{}offlineCacheCount=await offlineCount();updateOfflineStatus();}}
 async function offlineCount(){const db=await openOfflineDb();if(db){try{return await new Promise(resolve=>{const r=db.transaction(OFFLINE_STORE,'readonly').objectStore(OFFLINE_STORE).count();r.onsuccess=()=>resolve(r.result||0);r.onerror=()=>resolve(0);});}catch{}}try{return Object.keys(JSON.parse(localStorage.getItem(OFFLINE_LS)||'{}')).length;}catch{return 0;}}
-function updateOfflineStatus(){const bar=el('offlineBar');if(!bar)return;bar.classList.toggle('offline',!navigator.onLine);el('offlineState').textContent=navigator.onLine?'متصل — الحفظ المحلي مفعّل':'دون اتصال — وضع البيانات المحفوظة';el('offlineMeta').textContent='المحفوظ محلياً: '+offlineCacheCount+' مورد'+(offlineLastSaved?' · آخر حفظ: '+new Date(offlineLastSaved).toLocaleString('ar-IQ'):' · لم تُحفظ بيانات بعد');}
+function updateOfflineStatus(){const bar=el('offlineBar');if(!bar)return;bar.classList.toggle('offline',!navigator.onLine);el('offlineState').textContent=navigator.onLine?'متصل — التخزين المحلي مفعّل':'دون اتصال — تستخدم البيانات المحفوظة';el('offlineMeta').textContent='البيانات المحفوظة محلياً: '+offlineCacheCount+' مورد'+(offlineLastSaved?' · آخر حفظ: '+new Date(offlineLastSaved).toLocaleString('ar-IQ'):' · لم تُحفظ بيانات بعد');}
 window.addEventListener('online',updateOfflineStatus);window.addEventListener('offline',updateOfflineStatus);
 window.fetch=async function(input,init={}){const url=typeof input==='string'?input:(input&&input.url)||'';const method=(init.method||(input&&input.method)||'GET').toUpperCase();const cacheable=method==='GET'&&/^https?:/i.test(url)&&!(/\.(mp3|ogg|wav|m4a|woff2?|ttf|otf)(\?|$)/i.test(url));if(!cacheable)return nativeFetch(input,init);const useCache=async()=>{const cached=await offlineGet(url);if(cached){const headers=new Headers(cached.headers||[]);headers.set('X-Offline-Cache','hit');return new Response(cached.body,{status:cached.status||200,statusText:cached.statusText||'OK',headers});}return null;};try{const response=await nativeFetch(input,init);if(response.ok){const type=response.headers.get('content-type')||'';if(/json|text\//i.test(type)){try{const body=await response.clone().text();if(body.length<8*1024*1024)await offlinePut({url,body,status:response.status,statusText:response.statusText,headers:[...response.headers],savedAt:Date.now()});}catch{}}return response;}const cached=await useCache();return cached||response;}catch(error){const cached=await useCache();if(cached)return cached;throw error;}};
 async function api(p,params){let u=API+p;if(params)u+='?'+new URLSearchParams(params).toString();const r=await fetch(u);if(!r.ok)throw new Error(r.status);return r.json();}
@@ -1510,16 +1528,15 @@ api('/day-status').then(ds=>{
 // Taklif
 async function calcTaklif(){
   const d=+el('tk_d').value,m=+el('tk_m').value,y=+el('tk_y').value,male=el('tk_gender').value==='male';
-  const dob=new Date(y,m-1,d);
+  const dob=new Date(y,m-1,d,12);
   if(isNaN(dob)||dob>new Date()){el('tk_err').textContent='تاريخ غير صالح';return;}
   el('tk_err').textContent='';
-  try{
-    const bh=await api('/hijri',{date:y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0')});
-    const hy=bh.hijri.year+(male?15:9);
-    const tk=await api('/hijri',{hy:String(hy),hm:String(bh.hijri.month),hd:String(bh.hijri.day)});
-    el('tk_out').innerHTML='<div class="res-grid"><div class="card gold"><div>تاريخ التكليف</div><div class="num" style="font-size:1.2rem;font-weight:800">'+esc(fmtDMY(tk.gregorian))+'</div><div>'+esc(tk.formatted?.ar)+'</div></div></div><div class="tk-print-wrap"><button type="button" class="btn tk-print-action" onclick="printTaklifCertificate()" aria-label="طباعة شهادة التكليف"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3h10v5"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/><path d="M18 11h.01"/></svg><span>طباعة شهادة التكليف</span></button></div>';
-    el('certArea').innerHTML='<div class="tk-certificate-sheet"><div class="tk-cert-kicker">مِشكاة — الموسوعة الإسلامية الشاملة</div><div class="tk-cert-ornament">✦</div><h1>شهادة بلوغ سنّ التكليف الشرعي</h1><div class="tk-cert-rule"></div><p class="tk-cert-intro">تشهد هذه الحاسبة بأن</p><p class="tk-cert-name">'+esc(el('tk_name').value.trim()||'المكلّف / المكلّفة')+'</p><p class="tk-cert-body">قد بلغ/بلغت سنّ التكليف الشرعي وفق تاريخ الميلاد المُدخل، ووفق العمر الشرعي المحدد في الحساب.</p><p class="tk-cert-date">تاريخ بلوغ سنّ التكليف</p><div class="tk-cert-date-value">'+esc(fmtDMY(tk.gregorian))+' م</div><div class="tk-cert-hijri">'+esc(tk.formatted?.ar)+'</div><div class="tk-cert-foot">هذه شهادة حسابية إرشادية مبنية على التاريخ المُدخل والتقويم المستخدم في التطبيق.</div></div>';
-  }catch{el('tk_err').textContent='تعذّر الاتصال بخدمة التقويم';}
+  const birthHijri=localHijriParts(dob),years=male?15:9,targetYear=birthHijri.y+years;
+  const target=findGregorianForHijriClamped(targetYear,birthHijri.m,birthHijri.d);
+  if(!target){el('tk_err').textContent='تعذّر تحويل تاريخ التكليف محلياً؛ تحقق من دعم التقويم الهجري في المتصفح.';return;}
+  const iso=isoLocalDate(target),fmt=fmtDMY(iso),targetHijri=localHijriParts(target);
+  el('tk_out').innerHTML='<div class="res-grid"><div class="card gold"><div>تاريخ التكليف</div><div class="num" style="font-size:1.2rem;font-weight:800">'+esc(fmt)+'</div><div>'+esc(hijriLabel(targetHijri))+'</div><small style="color:var(--muted)">حُسب محلياً بالتقويم الهجري المتاح في المتصفح ('+esc(birthHijri.calendar||'تقويم هجري')+').</small></div></div><div class="tk-print-wrap"><button type="button" class="btn tk-print-action" onclick="printTaklifCertificate()" aria-label="طباعة شهادة التكليف"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3h10v5"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v5a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/><path d="M18 11h.01"/></svg><span>طباعة شهادة التكليف</span></button></div>';
+  el('certArea').innerHTML='<div class="tk-certificate-sheet"><div class="tk-cert-kicker">مِشكاة — الموسوعة الإسلامية الشاملة</div><div class="tk-cert-ornament">✦</div><h1>شهادة بلوغ سنّ التكليف الشرعي</h1><div class="tk-cert-rule"></div><p class="tk-cert-intro">تشهد هذه الحاسبة بأن</p><p class="tk-cert-name">'+esc(el('tk_name').value.trim()||'المكلّف / المكلّفة')+'</p><p class="tk-cert-body">قد بلغ/بلغت سنّ التكليف الشرعي وفق تاريخ الميلاد المُدخل، ووفق العمر الشرعي المحدد في الحساب.</p><p class="tk-cert-date">تاريخ بلوغ سنّ التكليف</p><div class="tk-cert-date-value">'+esc(fmt)+' م</div><div class="tk-cert-hijri">'+esc(hijriLabel(targetHijri))+'</div><div class="tk-cert-foot">هذه شهادة حسابية إرشادية مبنية على التاريخ المُدخل والتقويم المستخدم في المتصفح؛ يُرجى مراعاة مرجع التقليد في ثبوت بداية الأشهر.</div></div>';
 }
 
 function printTaklifCertificate(){
@@ -1599,20 +1616,53 @@ function calcLayl(){
 }
 calcLayl();
 
-async function convG2H(){const r=await api('/hijri',{date:el('hj_g').value});el('hj_out').innerHTML='<div class="card gold" style="margin-top:14px"><b>'+esc(r.formatted?.ar)+'</b> · '+esc(fmtDMY(r.gregorian))+' م</div>';}
-async function convH2G(){const r=await api('/hijri',{hy:el('hj_hy').value,hm:el('hj_hm').value,hd:el('hj_hd').value});el('hj_out').innerHTML='<div class="card gold" style="margin-top:14px"><b>'+esc(fmtDMY(r.gregorian))+' م</b> · '+esc(r.formatted?.ar)+'</div>';}
+async function convG2H(){
+  const val=el('hj_g').value;if(!val){el('hj_out').innerHTML='<div class="err">اختر التاريخ الميلادي أولاً.</div>';return;}
+  const p=val.split('-').map(Number),h=localHijriParts(new Date(p[0],p[1]-1,p[2],12));
+  el('hj_out').innerHTML='<div class="card gold" style="margin-top:14px"><b>'+esc(hijriLabel(h))+'</b> · '+esc(fmtDMY(val))+' م<small style="display:block;color:var(--muted);margin-top:5px">تحويل محلي وفق '+esc(h.calendar||'التقويم الهجري المتاح في المتصفح')+' — لا يحتاج إلى إنترنت.</small></div>';
+}
+async function convH2G(){
+  const hy=+el('hj_hy').value,hm=+el('hj_hm').value,hd=+el('hj_hd').value;
+  const g=findGregorianForHijriClamped(hy,hm,hd);
+  if(!g){el('hj_out').innerHTML='<div class="err">التاريخ غير موجود في التقويم المحلي أو لا يدعمه المتصفح.</div>';return;}
+  const iso=isoLocalDate(g),h={y:hy,m:hm,d:Math.min(hd,localHijriParts(g).d)};
+  el('hj_out').innerHTML='<div class="card gold" style="margin-top:14px"><b>'+esc(fmtDMY(iso))+' م</b> · '+esc(hijriLabel(h))+'<small style="display:block;color:var(--muted);margin-top:5px">تحويل محلي دون إنترنت. قد يختلف عن تقويم بلدك أو ثبوت الرؤية بيوم.</small></div>';
+}
 
 async function loadEvents(){const d=await api('/events',{upcoming:'20'});evCache=d.events||[];renderEvents();}
 function renderEvents(){const f=el('ev_f').value;el('ev_out').innerHTML=evCache.filter(e=>!f||e.type===f).map(e=>'<div class="ev-row"><div><b>'+esc(e.title?.ar)+'</b><div style="font-size:.8rem">'+esc(fmtDMY(e.gregorian))+' م</div></div><span class="num">بعد '+e.daysUntil+' يوم</span></div>').join('');}
 
+let localHijriFormatter=null;
 function localHijriParts(d){
+  const date=d instanceof Date?d:new Date(d);
   try{
-    const f=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{year:'numeric',month:'numeric',day:'numeric'});
-    const p={};f.formatToParts(d).forEach(t=>{if(t.type!=='literal')p[t.type]=parseInt(t.value,10);});
-    if(p.year&&p.month&&p.day)return{y:p.year,m:p.month,d:p.day};
+    const f=localHijriFormatter||(localHijriFormatter=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{year:'numeric',month:'numeric',day:'numeric',timeZone:'UTC'}));
+    const p={};f.formatToParts(new Date(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate(),12))).forEach(t=>{if(t.type!=='literal')p[t.type]=parseInt(t.value,10);});
+    if(p.year&&p.month&&p.day)return{y:p.year,m:p.month,d:p.day,calendar:'أم القرى'};
   }catch{}
-  return{y:1448,m:1,d:1};
+  // Tabular Islamic calendar fallback for browsers without Umm al-Qura Intl support.
+  const fixed=Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000)+719163;
+  const epoch=227015;
+  const year=Math.floor((30*(fixed-epoch)+10646)/10631);
+  const islamicToFixed=(y,m,day)=>day+Math.ceil(29.5*(m-1))+(y-1)*354+Math.floor((3+11*y)/30)+epoch-1;
+  const month=Math.max(1,Math.min(12,Math.ceil((fixed-(29+islamicToFixed(year,1,1)))/29.5)+1));
+  const day=fixed-islamicToFixed(year,month,1)+1;
+  return{y:year,m:month,d:day,calendar:'التقويم الهجري الحسابي'};
 }
+function hijriLabel(h){return toArNum(h.d)+' '+HIJRI_M[h.m-1]+' '+toArNum(h.y)+' هـ';}
+function isoLocalDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function findGregorianForHijri(y,m,d){
+  if(!(y>0&&m>=1&&m<=12&&d>=1&&d<=30))return null;
+  const gy=Math.floor((y-1)*354.367/365.2425+622);
+  const start=new Date(gy-1,0,1,12),end=new Date(gy+2,0,1,12);
+  for(let t=start.getTime();t<end.getTime();t+=86400000){
+    const g=new Date(t),h=localHijriParts(g);
+    if(h.y===y&&h.m===m&&h.d===d)return g;
+  }
+  return null;
+}
+function findGregorianForHijriClamped(y,m,d){return findGregorianForHijri(y,m,d)|| (d===30?findGregorianForHijri(y,m,29):null);}
+
 function computeMoonPos(d){
   const jd=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12,0,0)/86400000+2440587.5;
   const T=(jd-2451545.0)/36525.0,rad=Math.PI/180,nrm=x=>((x%360)+360)%360;
@@ -1671,7 +1721,10 @@ async function inspectManazilHijri(){
     mzState.date=d;el('mz_g').value=r.gregorian;mzState.h={y:hy,m:hm,d:hd,len:r.monthLength||30};
     mzState.src='تقويم الهلال (theshia.org)';
   }catch{
-    mzState.h={y:hy,m:hm,d:hd,len:30};mzState.src='تاريخ هجري مباشر';
+    const localDate=findGregorianForHijriClamped(hy,hm,hd);
+    if(localDate){mzState.date=localDate;el('mz_g').value=isoLocalDate(localDate);}
+    else{mzState.date=new Date();el('mz_g').value=isoLocalDate(mzState.date);}
+    mzState.h={y:hy,m:hm,d:hd,len:30};mzState.src='تحويل هجري محلي (تقويمي)';mzState.layer='قد يختلف عن ثبوت الرؤية';
   }
   renderManazil();
 }
@@ -1705,8 +1758,19 @@ function renderManazil(){
 
 function calcQibla(){const lat=Number(el('qb_lat').value),lng=Number(el('qb_lng').value);if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>90||Math.abs(lng)>180){el('qb_out').innerHTML='<div class="err">أدخل إحداثيات صحيحة.</div>';return;}const rad=x=>x*Math.PI/180,dLon=rad(39.8262-lng),p1=rad(lat),p2=rad(21.4225),y=Math.sin(dLon),x=Math.cos(p1)*Math.tan(p2)-Math.sin(p1)*Math.cos(dLon),bearing=(Math.atan2(y,x)*180/Math.PI+360)%360;el('qb_out').innerHTML='<div class="card gold" style="margin-top:14px">اتجاه القبلة: <b class="num">'+bearing.toFixed(2)+'°</b> من الشمال الحقيقي <small style="display:block;color:var(--muted);margin-top:5px">حُسب محلياً من إحداثيات الكعبة المشرفة — لا يحتاج إلى إنترنت.</small></div>'; }
 
-async function loadMoon(){const d=await api('/moon-visibility',{hy:el('mn_hy').value,hm:el('mn_hm').value,lat:String(curCity.lat),lng:String(curCity.lng)});el('mn_out').innerHTML='<div class="card gold" style="margin-top:14px">بداية الشهر: <b>'+esc(fmtDMY(d.meta?.monthBegins))+' م</b></div>';}
-
+async function loadMoon(){
+  const hy=el('mn_hy').value,hm=el('mn_hm').value;
+  try{
+    const d=await api('/moon-visibility',{hy,hm,lat:String(curCity.lat),lng:String(curCity.lng)});
+    if(d.meta?.monthBegins){el('mn_out').innerHTML='<div class="card gold" style="margin-top:14px">بداية الشهر وفق خدمة الاستهلال: <b>'+esc(fmtDMY(d.meta.monthBegins))+' م</b></div>';return;}
+    throw new Error('no_date');
+  }catch{
+    const g=findGregorianForHijriClamped(+hy,+hm,1);
+    if(!g){el('mn_out').innerHTML='<div class="err">لم تتوفر بيانات الشهر في الخدمة، ولم ينجح التحويل المحلي.</div>';return;}
+    const iso=isoLocalDate(g);
+    el('mn_out').innerHTML='<div class="card gold" style="margin-top:14px"><div>بداية الشهر حسب التقويم المحلي المتاح:</div><b>'+esc(fmtDMY(iso))+' م</b><p style="font-size:.8rem;margin-top:8px;color:var(--ink-soft)">هذه نتيجة تقويمية احتياطية (أم القرى/الحساب الهجري)، وليست حساباً محلياً لرؤية الهلال ولا إثباتاً شرعياً لبداية الشهر. تقدير الرؤية بحسب الموقع يحتاج بيانات فلكية/خدمة الاستهلال عند توفر الإنترنت.</p></div>';
+  }
+}
 async function loadEclipses(){const d=await api('/eclipses',{upcoming:'10'});el('ec_out').innerHTML=(d.eclipses||[]).map(e=>'<div class="ev-row"><b>'+esc(e.kind==='solar'?'كسوف شمسي':'خسوف قمري')+' ('+esc(e.type)+')</b><span class="num">'+esc((e.utc||'').slice(0,10))+'</span></div>').join('');}
 
 function calcKhums(){
@@ -1822,8 +1886,49 @@ function renderQrHit(text,ranges){
 const BASMALA_AUDIO='https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/1.mp3';
 let curSurahAyahs=[],curSurahTs=[],curActiveAyah=null,curSurahNum=0,curBasmala=null,basmalaDone=false,curIrabSurah=null,curIrabMap={},irabCache={};
 el('ir_book').innerHTML=IRAB_BOOKS.map(b=>'<option value="'+b.slug+'">'+esc(b.title)+' — '+esc(b.author)+'</option>').join('');
-async function initSurahLists(){let list=[];try{const d=await (await fetch(QR+'/surah')).json();list=d.data||[];}catch{}if(list.length)populateSurahLists(list);if(!navigator.onLine||!list.length){const saved=await offlineGet(QR+'/quran/quran-uthmani');if(saved){try{const d=JSON.parse(saved.body);qrQuranData=d.data;if(!list.length){list=d.data?.surahs||[];if(list.length)populateSurahLists(list.map(x=>({number:x.number,name:x.name})));}}catch{}}}}
+async function initSurahLists(){
+  let list=[];
+  try{const d=await (await fetch(QR+'/surah')).json();list=d.data||[];}catch{}
+  if(list.length)populateSurahLists(list);
+  if(!list.length||!navigator.onLine){
+    const saved=await offlineGet(QR+'/quran/quran-uthmani');
+    if(saved){try{const d=JSON.parse(saved.body);qrQuranData=d.data;if(!list.length){list=d.data?.surahs||[];if(list.length)populateSurahLists(list.map(x=>({number:x.number,name:x.name})));}}catch{}}
+  }
+}
 function populateSurahLists(list){el('qr_surah').innerHTML='<option value="">— اختر السورة —</option>'+list.map(s=>'<option value="'+s.number+'">'+toArNum(s.number)+' - '+s.name+'</option>').join('');el('ir_surah').innerHTML=list.map(s=>'<option value="'+s.number+'">'+toArNum(s.number)+' - '+s.name+'</option>').join('');}
+async function prepareOfflinePack(){
+  const btn=el('offlinePackBtn'),progress=el('offlinePackProgress');
+  if(!navigator.onLine){progress.textContent='يلزم الاتصال بالإنترنت لتنزيل الحزمة لأول مرة.';return;}
+  if(btn){btn.disabled=true;btn.textContent='جارٍ تجهيز الحزمة…';}
+  const report=(msg)=>{progress.textContent=msg;};
+  try{
+    report('١/٣ — تنزيل نص القرآن الكريم كاملاً…');
+    const qr=await fetch(QR+'/quran/quran-uthmani');
+    if(!qr.ok)throw new Error('quran_download_failed');
+    const qd=await qr.json();
+    if(!qd.data?.surahs?.length)throw new Error('quran_invalid');
+    qrQuranData=qd.data;qrFull=[];
+    qd.data.surahs.forEach(s=>s.ayahs.forEach(a=>qrFull.push({s:s.name,n:a.numberInSurah,g:a.number,t:String(a.text||'').replace(/\uFEFF/g,'').trim()})));
+    populateSurahLists(qd.data.surahs.map(x=>({number:x.number,name:x.name})));
+    report('٢/٣ — تنزيل بيانات الإعراب للسور الـ١١٤: '+IRAB_BOOKS.find(b=>b.slug===el('ir_book').value)?.title+'…');
+    const book=el('ir_book').value||IRAB_BOOKS[0].slug, total=114;let done=0,failed=[];
+    let next=1;
+    async function worker(){while(true){const n=next++;if(n>total)return;try{await fetchIrabBook(book,n);}catch{failed.push(n);}done++;report('٢/٣ — حفظ الإعراب: '+done+' / '+total+(failed.length?' · تعذّر '+failed.length:'')+'…');}}
+    await Promise.all(Array.from({length:4},()=>worker()));
+    report('٣/٣ — حفظ التطبيق للعمل دون إنترنت…');
+    if('serviceWorker' in navigator){
+      const reg=await navigator.serviceWorker.register('./service-worker.js',{scope:'./'});
+      await navigator.serviceWorker.ready;
+      try{await reg.update();}catch{}
+    }
+    const count=await offlineCount();offlineCacheCount=count;updateOfflineStatus();
+    report('اكتمل التجهيز: نص القرآن محفوظ، وبيانات الإعراب '+(total-failed.length)+' من ١١٤ سورة محفوظة، وملفات التطبيق جاهزة. '+(failed.length?'السور التي تعذّر تنزيلها: '+failed.slice(0,20).join('، '):'يمكنك الآن إعادة فتح مشكاة دون اتصال.') );
+    el('qr_out').innerHTML='<div class="card gold">تم تجهيز البيانات المحلية. عدد الموارد المحفوظة: '+toArNum(count)+'. نص القرآن كاملاً محفوظ، ويمكن استخدام الإعراب للسور التي اكتمل تنزيلها. لا يشمل ذلك الترتيل الصوتي أو إثبات رؤية الهلال.</div>';
+  }catch(err){
+    report('لم تكتمل الحزمة: '+(err.message==='quran_download_failed'?'تعذّر تنزيل نص القرآن.': 'تحقق من الاتصال ثم أعد المحاولة.'));
+  }finally{if(btn){btn.disabled=false;btn.textContent='تنزيل حزمة العمل دون إنترنت';}}
+}
+
 initSurahLists();
 function hasSeparateBasmala(num){return Boolean(num&&num!==1&&num!==9);}
 function setBasmalaHighlight(on){const b=el('qr_basmala');if(b)b.classList.toggle('active',Boolean(on));}
@@ -1891,8 +1996,7 @@ async function showSurah(){
   }
   const bas=hasSeparateBasmala(s.number)?'<div><div id="qr_basmala" class="quran-text qr-ayah" role="button" tabindex="0" onclick="toggleBasmalaAndSurah()" title="قراءة البسملة ثم السورة كاملة" style="display:inline-block;text-align:center;color:var(--primary);margin:10px auto 0;padding:2px 12px">'+dispQr(BASMALA_UTH)+'</div></div>':'';
   const mushafHtml=curSurahAyahs.map(a=>'<span id="qr-a-'+a.numberInSurah+'" class="qr-ayah" onclick="playAyahSeq('+a.number+','+a.numberInSurah+')" title="بدء التلاوة المتصلة من هذه الآية"><span class="qr-t" data-raw="'+esc(cleanQrText(a.text,s.number,a.numberInSurah))+'">'+esc(dispQr(cleanQrText(a.text,s.number,a.numberInSurah)))+'</span><span class="ayah-orn">﴿'+toArNum(a.numberInSurah)+'﴾</span></span> ').join('');
-  el('qr_out').innerHTML='<div class="card" style="margin-bottom:12px;text-align:center"><button type="button" class="btn btn-alt" onclick="toggleSurahAudio()" style="border-color:var(--gold);padding:8px 18px"><b class="quran-text" style="color:var(--primary);font-size:1.55rem">'+esc(s.name)+'</b> <span id="qr_surah_lbl" style="font-size:.82rem;margin-right:8px">▶ تلاوة الترتيل كاملة</span></button><div style="font-size:.76rem;color:var(--muted);margin-top:6px">الترتيل (المصحف المرتل) — الشيخ عبد الباسط عبد الصمد</div><div style="margin:8px auto 0;max-width:420px"><audio id="qr_surah_audio" controls preload="auto" src="'+surahAudioUrl+'" onplay="onSurahAudioPlay(this)" ontimeupdate="syncSurahFromTime(this.currentTime)" onseeked="if(this.currentTime>0.25)basmalaDone=true;syncSurahFromTime(this.currentTime);" onpause="el(\'qr_surah_lbl\').textContent=\'▶ تلاوة الترتيل كاملة\'" onended="el(\'qr_surah_lbl\').textContent=\'▶ تلاوة الترتيل كاملة\';highlightSurahAyah(null);basmalaDone=false;" style="width:100%;height:36px"></audio></div>'+bas+'</div><div class="card quran-text" style="text-align:justify;line-height:2.5;max-height:480px;overflow-y:auto">'+mushafHtml+'</div>';
-}
+  el('qr_out').innerHTML='<div class="card" style="margin-bottom:12px;text-align:center"><button type="button" class="btn btn-alt" onclick="toggleSurahAudio()" style="border-color:var(--gold);padding:8px 18px"><b class="quran-text" style="color:var(--primary);font-size:1.55rem">'+esc(s.name)+'</b> <span id="qr_surah_lbl" style="font-size:.82rem;margin-right:8px">▶ تلاوة الترتيل كاملة</span></button><div style="font-size:.76rem;color:var(--muted);margin-top:6px">الترتيل (المصحف المرتل) — الشيخ عبد الباسط عبد الصمد</div><div style="margin:8px auto 0;max-width:420px"><audio id="qr_surah_audio" controls preload="auto" src="'+surahAudioUrl+'" onplay="onSurahAudioPlay(this)" ontimeupdate="syncSurahFromTime(this.currentTime)" onseeked="if(this.currentTime>0.25)basmalaDone=true;syncSurahFromTime(this.currentTime);" onpause="el(\'qr_surah_lbl\').textContent=\'▶ تلاوة الترتيل كاملة\'" onended="el(\'qr_surah_lbl\').textContent=\'▶ تلاوة الترتيل كاملة\';highlightSurahAyah(null);basmalaDone=false;" style="width:100%;height:36px"></audio></div>'+bas+'</div><div class="card quran-text" style="text-align:justify;line-height:2.5;max-height:480px;overflow-y:auto">'+mushafHtml+'</div>';}
 function toggleSurahAudio(){
   if(curBasmala){stopBasmala();el('qr_surah_lbl').textContent='▶ تلاوة الترتيل كاملة';return;}
   if(!curSurahTs.length&&curSurahAyahs.length){
@@ -1935,12 +2039,18 @@ async function downloadQuranForOffline(){const btn=document.querySelector('#p-qu
 async function searchQuran(){
   const q=el('qr_q').value.trim();if(!q)return;
   const script=el('qr_script').value,whole=el('qr_mode').value==='exact';
-  if(!qrFull){if(!qrQuranData){const d=await (await fetch(QR+'/quran/quran-uthmani')).json();qrQuranData=d.data;}qrFull=[];qrQuranData.surahs.forEach(s=>s.ayahs.forEach(a=>qrFull.push({s:s.name,n:a.numberInSurah,g:a.number,t:String(a.text||'').replace(/\uFEFF/g,'').trim()})));}
+  try{
+    if(!qrFull){
+      if(!qrQuranData){const cached=await offlineGet(QR+'/quran/quran-uthmani');if(cached){qrQuranData=JSON.parse(cached.body).data;}}
+      if(!qrQuranData){if(!navigator.onLine)throw new Error('offline_missing');const d=await (await fetch(QR+'/quran/quran-uthmani')).json();qrQuranData=d.data;}
+      qrFull=[];qrQuranData.surahs.forEach(s=>s.ayahs.forEach(a=>qrFull.push({s:s.name,n:a.numberInSurah,g:a.number,t:String(a.text||'').replace(/\uFEFF/g,'').trim()})));
+    }
+  }catch{el('qr_out').innerHTML='<div class="err">نص القرآن غير محفوظ لهذا المتصفح بعد. اتصل بالإنترنت واضغط «تنزيل حزمة العمل دون إنترنت» أولاً.</div>';return;}
   const m=[];
   for(const x of qrFull){const r=findQrMatches(x.t,q,script,whole);if(r.length){m.push({...x,r});if(m.length>=120)break;}}
   el('qr_out').innerHTML='<div style="font-size:.8rem;color:var(--muted);margin-bottom:8px">النتائج المعروضة: '+toArNum(m.length)+'</div>'+(m.length?m.map(a=>'<div class="ev-row"><div><small style="color:var(--gold);font-weight:700">'+esc(a.s)+' · الآية '+toArNum(a.n)+'</small><div class="quran-text">'+renderQrHit(a.t,a.r)+'<span class="ayah-orn">﴿'+toArNum(a.n)+'﴾</span></div></div><button class="btn btn-alt" onclick="playAyah('+a.g+')">▶</button></div>').join(''):'<div class="card">لا توجد نتائج مطابقة لهذا الرسم.</div>');
 }
-function playAyah(g){const au=el('qr_surah_audio');if(au&&!au.paused)au.pause();if(curAudio)curAudio.pause();curAudio=new Audio('https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/'+g+'.mp3');curAudio.play();}
+function playAyah(g){if(!navigator.onLine){el('qr_out').insertAdjacentHTML('afterbegin','<div class="err">الترتيل الصوتي يحتاج إلى اتصال بالإنترنت؛ نص الآية متاح دون اتصال.</div>');return;}const au=el('qr_surah_audio');if(au&&!au.paused)au.pause();if(curAudio)curAudio.pause();curAudio=new Audio('https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/'+g+'.mp3');curAudio.play();}
 
 function normArSimple(s){return String(s||'').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED\u0640\uFEFF]/g,'').replace(/[\u0623\u0625\u0622\u0671]/g,'\u0627').replace(/\u0649/g,'\u064A').replace(/[\u0624\u0626]/g,c=>c==='\u0624'?'\u0648':'\u064A').replace(/\u0629/g,'\u0647').trim();}
 function fmtIrabHtml(t){
@@ -1957,6 +2067,7 @@ async function fetchIrabBook(book,surah){
   if(!data)throw new Error('irab_failed');
   const map={},list=Array.isArray(data)?data:(data.ayahs||[]);
   list.forEach(x=>{if(x.ayah&&x.text)map[+x.ayah]=String(x.text).trim();});
+  if(!Object.keys(map).length)throw new Error('irab_empty');
   irabCache[k]=map;return map;
 }
 async function loadIrab(){
@@ -1964,7 +2075,7 @@ async function loadIrab(){
   el('ir_out').innerHTML='<div class="card">جارٍ تحميل الآيات وبيان الإعراب النحوي…</div>';
   try{
     const [sr,ir]=await Promise.all([
-      fetch(QR+'/surah/'+s+'/quran-uthmani').then(r=>r.json()),
+      qrQuranData?.surahs?.[Number(s)-1] ? Promise.resolve({data:qrQuranData.surahs[Number(s)-1]}) : fetch(QR+'/surah/'+s+'/quran-uthmani').then(r=>r.json()),
       fetchIrabBook(book,s)
     ]);
     curIrabSurah=sr.data;curIrabMap=ir;
@@ -1996,7 +2107,8 @@ function renderIrab(){
 const INFALLIBLE_DETAILS=[
 {intro:'نشأ في بني هاشم بمكة، وتربّى في بيت عبد المطلب، ثم كفله أبو طالب. ارتبطت بدايات الدعوة بمواجهة الوثنية والاضطهاد، ثم كانت الهجرة إلى يثرب نقطة تحول في بناء الجماعة الإسلامية.',role:'قاد المجتمع الإسلامي في المدينة، وأدار شؤون الدولة والصلح والحرب، وأرسى مرجعية القرآن والتعليم والعبادة. وتعرض سيرته مراحل الدعوة المكية، والهجرة، وبناء المسجد والمؤاخاة، والعهود والرسائل، ثم حجة الوداع.',legacy:'القرآن الكريم هو المعجزة المركزية في سيرته، وتُنسب إليه السنة النبوية قولاً وفعلاً وتقريراً. ينبغي عند دراسة الروايات التمييز بين نص القرآن، والحديث المسند، والأخبار التاريخية.',events:['الدعوة في مكة ثم الهجرة إلى المدينة سنة 1 هـ','بناء المجتمع والدولة في المدينة','حجة الوداع ووفاته سنة 11 هـ']},
 {intro:'هاشمي قرشي، ابن أبي طالب وفاطمة بنت أسد، نشأ في كنف النبي ﷺ منذ صغره بحسب الروايات الإمامية، وكان من أوائل من آمنوا به. جمع في سيرته بين القرابة النبوية والمشاركة المبكرة في الدعوة.',role:'شارك في أحداث صدر الإسلام، وعُرف في المصادر بخطبه وقضائه وعلمه وشجاعته. تولّى الخلافة سنة 35 هـ في مرحلة اتسمت بالاضطراب السياسي، وواجه وقائع الجمل وصفين والنهروان، مع اختلاف المؤرخين في تفسير أسبابها وتفاصيلها.',legacy:'تُنسب إليه خطب ورسائل وحِكم جُمعت لاحقاً في نهج البلاغة؛ والكتاب جامعٌ لاحق لا يُعامل كل نص فيه على أنه ثابت السند دون فحص. اغتيل في الكوفة سنة 40 هـ ودُفن في النجف وفق المشهور الإمامي.',events:['إسلامه ومشاركته في بدايات الدعوة','توليه الخلافة سنة 35 هـ','وقائع الجمل وصفين والنهروان','استشهاده سنة 40 هـ']},
-{intro:'ابنة النبي محمد ﷺ من خديجة، وزوجة علي بن أبي طالب، وأم الحسن والحسين وزينب وأم كلثوم في المشهور. عاشت طفولة الدعوة في مكة وشهدت أذى قريش والهجرة وتأسيس المجتمع في المدينة.',role:'كان لها حضور في بيت النبوة وفي نقل الحديث والرواية، وتعرضت بعد وفاة أبيها لمسائل الإرث وفدك والبيعة، وهي موضوعات ترويها المصادر بطرائق وتفاصيل مختلفة. تُقرأ أخبارها مع مراعاة اختلاف الروايات في تاريخ الوفاة وملابساتها.',legacy:'تمثل في الذاكرة الإسلامية نموذجاً للعبادة والزهد ومكانة أهل البيت. ومن النصوص المنسوبة إليها خطبتها المعروفة بخطبة فدك، وتحتاج دراسة نصوصها إلى مقارنة طرق النقل.',events:['الزواج من علي بن أبي طالب','ولادة الحسن والحسين','وفاتها بعد النبي ﷺ سنة 11 هـ على المشهور']},{intro:'أبو محمد الحسن بن علي، سبط النبي وابن علي وفاطمة، وُلد في المدينة سنة 3 هـ. تربّى في بيت النبوة، وتذكر المصادر فضائله ومكانته بين أهل البيت.',role:'تولى الإمامة بعد أبيه وفق الاعتقاد الإمامي، وبويع له في العراق. انتهت المواجهة السياسية مع معاوية بالصلح سنة 41 هـ؛ وتختلف القراءات التاريخية في شروط الصلح وتفسير دوافعه، بينما تبرز الرواية الإمامية اختياره حقن الدماء وحفظ الجماعة.',legacy:'تذكر المصادر علمه وحلمه وكرمه وعبادته. توفي في المدينة سنة 49 أو 50 هـ بحسب اختلاف النقل، وتذكر مصادر إمامية خبر تسميمه، بينما تختلف الروايات التاريخية في تعيين المسؤول والظروف.',events:['ولادته سنة 3 هـ','توليه الإمامة والخلافة بعد علي','صلح سنة 41 هـ','وفاته في المدينة سنة 49/50 هـ']},
+{intro:'ابنة النبي محمد ﷺ من خديجة، وزوجة علي بن أبي طالب، وأم الحسن والحسين وزينب وأم كلثوم في المشهور. عاشت طفولة الدعوة في مكة وشهدت أذى قريش والهجرة وتأسيس المجتمع في المدينة.',role:'كان لها حضور في بيت النبوة وفي نقل الحديث والرواية، وتعرضت بعد وفاة أبيها لمسائل الإرث وفدك والبيعة، وهي موضوعات ترويها المصادر بطرائق وتفاصيل مختلفة. تُقرأ أخبارها مع مراعاة اختلاف الروايات في تاريخ الوفاة وملابساتها.',legacy:'تمثل في الذاكرة الإسلامية نموذجاً للعبادة والزهد ومكانة أهل البيت. ومن النصوص المنسوبة إليها خطبتها المعروفة بخطبة فدك، وتحتاج دراسة نصوصها إلى مقارنة طرق النقل.',events:['الزواج من علي بن أبي طالب','ولادة الحسن والحسين','وفاتها بعد النبي ﷺ سنة 11 هـ على المشهور']},
+{intro:'أبو محمد الحسن بن علي، سبط النبي وابن علي وفاطمة، وُلد في المدينة سنة 3 هـ. تربّى في بيت النبوة، وتذكر المصادر فضائله ومكانته بين أهل البيت.',role:'تولى الإمامة بعد أبيه وفق الاعتقاد الإمامي، وبويع له في العراق. انتهت المواجهة السياسية مع معاوية بالصلح سنة 41 هـ؛ وتختلف القراءات التاريخية في شروط الصلح وتفسير دوافعه، بينما تبرز الرواية الإمامية اختياره حقن الدماء وحفظ الجماعة.',legacy:'تذكر المصادر علمه وحلمه وكرمه وعبادته. توفي في المدينة سنة 49 أو 50 هـ بحسب اختلاف النقل، وتذكر مصادر إمامية خبر تسميمه، بينما تختلف الروايات التاريخية في تعيين المسؤول والظروف.',events:['ولادته سنة 3 هـ','توليه الإمامة والخلافة بعد علي','صلح سنة 41 هـ','وفاته في المدينة سنة 49/50 هـ']},
 {intro:'أبو عبد الله الحسين بن علي، سبط النبي وابن علي وفاطمة، وُلد في المدينة سنة 4 هـ. عاش في بيت النبوة وشهد التحولات السياسية التي أعقبت وفاة جده ثم والده وأخيه.',role:'رفض مبايعة يزيد وفق الرواية المشهورة، وغادر المدينة إلى مكة ثم اتجه نحو العراق بعد ورود كتب أهل الكوفة. انتهت رحلته بمقتله في كربلاء يوم عاشوراء سنة 61 هـ مع جماعة من أهل بيته وأصحابه.',legacy:'أصبحت واقعة كربلاء محوراً مركزياً في الذاكرة الشيعية والإسلامية، وتُدرس من خلال روايات تاريخية متعددة، منها روايات أبي مخنف كما حفظتها مصادر لاحقة، وروايات الإرشاد وإعلام الورى وكشف الغمة. ينبغي التفريق بين أصل الحدث والتفاصيل التي تتفاوت أسانيدها.',events:['خروجه من المدينة سنة 60 هـ','مسيرته إلى العراق','واقعة كربلاء 10 محرم 61 هـ']},
 {intro:'أبو محمد علي بن الحسين، المعروف بزين العابدين والسجاد، ابن الحسين بن علي. شهد واقعة كربلاء وكان مريضاً فلم يشارك في القتال، ثم حملت مرحلة ما بعد الواقعة شهادته وروايته للأحداث.',role:'برز في المدينة في العبادة والتعليم ورواية الحديث، وعاش في زمن سلطات أموية متعاقبة. تذكر المصادر أدعيته ومواقفه في تربية النفس والحقوق، كما تنسب إليه رسالة الحقوق والصحيفة السجادية مع اختلاف البحث في طرق جمع النصوص ونسبتها التفصيلية.',legacy:'أثره بارز في التراث الدعائي والأخلاقي والفقهي. توفي سنة 94 أو 95 هـ في المدينة، وتذكر المصادر الإمامية خبر وفاته مسموماً، ودُفن في البقيع.',events:['شهود كربلاء سنة 61 هـ','مرحلة ما بعد كربلاء والعودة إلى المدينة','وفاته سنة 94/95 هـ']},
 {intro:'أبو جعفر محمد بن علي، الباقر، ابن علي بن الحسين. عاش في المدينة في أواخر العصر الأموي، وتصفه المصادر بسعة العلم وعمق المعرفة، ومن هنا جاء لقبه «الباقر».',role:'شهدت حياته اتساع حلقات التعليم والرواية في المدينة، وتُنسب إليه أجوبة في التفسير والفقه والكلام. كان من أبرز من مهّدوا للمدرسة العلمية التي اتسعت في زمن ابنه جعفر الصادق.',legacy:'تُدرس مروياته في الحديث والتفسير والفقه ضمن مصادر الإمامية، مع أهمية فحص أسانيد كل رواية على حدة. توفي سنة 114 هـ في المدينة بحسب المشهور، وتذكر المصادر الإمامية خبر تسميمه.',events:['نشأته في المدينة','نشاطه العلمي والروايي في العصر الأموي','وفاته سنة 114 هـ']},
@@ -2129,5 +2241,30 @@ IrabQuranModule.init({
 })();
 </script>
 
+<script>
+// Progressive Web App: cache the compact edition and enable installation.
+let mishkatInstallPrompt=null;
+window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();mishkatInstallPrompt=event;
+  const b=document.getElementById('pwaInstallBtn');if(b)b.style.display='inline-flex';
+});
+window.addEventListener('appinstalled',()=>{
+  mishkatInstallPrompt=null;const b=document.getElementById('pwaInstallBtn');if(b)b.style.display='none';
+  const st=document.getElementById('offlineState');if(st)st.textContent='تم تثبيت مشكاة على الجهاز';
+});
+async function installMishkatPWA(){
+  if(!mishkatInstallPrompt){
+    const msg='للتثبيت: افتح قائمة المتصفح ثم اختر «تثبيت مشكاة» أو «إضافة إلى الشاشة الرئيسية».';
+    const meta=document.getElementById('offlineMeta');if(meta)meta.textContent=msg;return;
+  }
+  mishkatInstallPrompt.prompt();
+  await mishkatInstallPrompt.userChoice;
+  mishkatInstallPrompt=null;
+  const b=document.getElementById('pwaInstallBtn');if(b)b.style.display='none';
+}
+if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js',{scope:'./'}).then(()=>navigator.serviceWorker.ready).catch(()=>{}));
+}
+</script>
 </body>
 </html>

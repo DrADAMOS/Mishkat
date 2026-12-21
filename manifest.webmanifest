@@ -1,0 +1,22 @@
+{
+  "id": "./Mishkat-Mini.html",
+  "name": "مِشكاة — الموسوعة الإسلامية الشاملة",
+  "short_name": "مِشكاة",
+  "description": "النسخة المصغّرة من الموسوعة الإسلامية، مع دعم التخزين المحلي والعمل دون اتصال بعد تجهيز البيانات.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./Mishkat-Mini.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#061410",
+  "theme_color": "#061410",
+  "icons": [
+    {
+      "src": "./mishkat-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
