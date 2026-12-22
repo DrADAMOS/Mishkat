@@ -1,4 +1,4 @@
-const VERSION = 'mishkat-mini-offline-v1';
+const VERSION = 'mishkat-mini-offline-v2';
 const SHELL_CACHE = VERSION + '-shell';
 const RUNTIME_CACHE = VERSION + '-runtime';
 const APP = new URL('./Mishkat-Mini.html', self.registration.scope).href;
