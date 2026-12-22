@@ -969,7 +969,7 @@ document.addEventListener('keydown',function(e){
   'use strict';
   const CACHE = new Map();
   let deps = null;
-  let state = { surah: null, ayahMap: {}, selectedTab: 'text', requestId: 0 };
+  let state = { surah:null, ayahMap:{}, selectedTab:'text', requestId:0, allMode:false, allSurahs:[], allMaps:{}, allSearchRequest:0, allSearchTimer:null };
 
   const TABS = [
     ['text', 'نص الآية'], ['irab', 'الإعراب المنقول'], ['word', 'إعراب الكلمات'],
@@ -1157,7 +1157,37 @@ document.addEventListener('keydown',function(e){
     return `<div class="irx-empty"><b>${escapeHtml(label)}</b><br>لا تتوفر لهذه الآية حالياً بيانات موثقة ومنفصلة في المصدر المحدد. ستُضاف هذه الطبقة عند ربط قاعدة بيانات علمية مستقلة، ولن نولّد تحليلاً غير منسوب إلى مرجع.</div>`;
   }
 
-  function render() {
+  function matchesWholeArabicPhrase(text,query){
+    const tokens=v=>normalize(v).replace(/[^\u0621-\u064A0-9]+/g,' ').trim().split(/\s+/).filter(Boolean);
+    const h=tokens(text),n=tokens(query);if(!n.length||n.length>h.length)return false;
+    if(n.length===1)return h.includes(n[0]);
+    for(let i=0;i<=h.length-n.length;i++){let ok=true;for(let j=0;j<n.length;j++)if(h[i+j]!==n[j]){ok=false;break;}if(ok)return true;}
+    return false;
+  }
+  function renderAll(){
+    const host=el('ir_out');if(!host||!state.allMode)return;
+    const q=el('ir_filter').value.trim();if(state.allSearchTimer)clearTimeout(state.allSearchTimer);
+    if(!q){host.innerHTML='<div class="irx-empty"><b>البحث في القرآن الكريم كاملاً</b><br>اكتب كلمة أو عبارة للبحث في نص الآيات عبر السور الـ١١٤.</div>';return;}
+    host.innerHTML='<div class="card">جارٍ البحث في نص القرآن الكريم كاملاً…</div>';
+    state.allSearchTimer=setTimeout(()=>searchAllSurahs(q),180);
+  }
+  async function searchAllSurahs(query){
+    const request=++state.allSearchRequest,host=el('ir_out'),matches=[];
+    for(const surah of state.allSurahs)for(const ayah of (surah.ayahs||[]))if(matchesWholeArabicPhrase(ayah.text,query))matches.push({surah,ayah});
+    if(request!==state.allSearchRequest||!host)return;
+    if(!matches.length){host.innerHTML='<div class="card">لا توجد آيات مطابقة في سور القرآن الكريم.</div>';return;}
+    const visible=matches.slice(0,100),slug=el('ir_book').value,ids=[...new Set(visible.map(x=>Number(x.surah.number)))],pending=ids.filter(n=>!Object.prototype.hasOwnProperty.call(state.allMaps,n));
+    let cursor=0;await Promise.all(Array.from({length:Math.min(4,pending.length)},async()=>{while(cursor<pending.length){const n=pending[cursor++];try{state.allMaps[n]=await fetchBook(slug,n);}catch{state.allMaps[n]={};}}}));
+    if(request!==state.allSearchRequest||!host)return;
+    const book=sourceFor(slug),rows=visible.map(({surah,ayah})=>{
+      const sn=Number(surah.number),an=Number(ayah.numberInSurah),ir=(state.allMaps[sn]||{})[an]||'',txt=deps.cleanQrText(ayah.text,sn,an);
+      const grammar=ir?'<div class="irx-card" style="margin:8px 0 0;padding:10px"><b>الإعراب المنقول</b><div style="margin-top:6px">'+deps.fmtIrabHtml(ir)+'</div><small class="irx-muted">'+escapeHtml(sourceLabel(book))+'</small></div>':'<div class="irx-muted" style="margin-top:7px">لا يتوفر نص إعراب موثق لهذه الآية في المرجع المحدد.</div>';
+      return '<article class="irx-card" style="margin:10px 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px"><b style="color:var(--gold)">'+escapeHtml(surah.name)+' · الآية '+deps.toArNum(an)+' · الصفحة '+deps.toArNum(ayah.page||'—')+'</b><button type="button" class="btn btn-alt" data-irx-play="'+Number(ayah.number)+'" data-irx-surah="'+sn+'" data-irx-ayah="'+an+'">▶ ترتيل الآية</button></div><div class="irx-ayah">'+escapeHtml(txt)+' <span class="ayah-orn">﴿'+deps.toArNum(an)+'﴾</span></div>'+grammar+'</article>';
+    }).join('');
+    const cap=matches.length>visible.length?'<div class="irx-status">عُثر على '+deps.toArNum(matches.length)+' آية؛ عُرضت أول '+deps.toArNum(visible.length)+' نتيجة.</div>':'';
+    host.innerHTML='<div class="irx-toolbar"><span class="irx-status">عدد الآيات المطابقة في السور الـ١١٤: <b>'+deps.toArNum(matches.length)+'</b></span><span class="irx-status">المطابقة: كلمة أو عبارة مستقلة</span></div>'+cap+rows;
+  }
+  function render() {\n    if(state.allMode){renderAll();return;}
     const host = el('ir_out');
     if (!host || !state.surah) return;
     const selectedAyah = el('ir_ayah').value;
@@ -1178,7 +1208,7 @@ document.addEventListener('keydown',function(e){
       return `<article class="irx-card" data-irx-card="${n}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px">
           <b style="color:var(--gold)">${escapeHtml(state.surah.name)} · الآية ${deps.toArNum(n)} · الصفحة ${deps.toArNum(a.page || '—')}</b>
-          <button type="button" class="btn btn-alt" data-irx-play="${Number(a.number)}">▶ ترتيل الآية</button>
+          <button type="button" class="btn btn-alt" data-irx-play="${Number(a.number)}" data-irx-surah="${Number(state.surah.number)}" data-irx-ayah="${n}">▶ ترتيل الآية</button>
         </div>
         <div class="irx-ayah">${escapeHtml(text)} <span class="ayah-orn">﴿${deps.toArNum(n)}﴾</span></div>
         <div class="irx-tabs">${tabs}</div>
@@ -1206,27 +1236,16 @@ document.addEventListener('keydown',function(e){
   }
 
   async function load() {
-    const surahNo = Number(el('ir_surah').value || 1);
-    const slug = el('ir_book').value;
-    const requestId = ++state.requestId;
-    const host = el('ir_out');
-    host.innerHTML = '<div class="card">جارٍ تحميل نص الآيات والإعراب من المصدر المحدد…</div>';
-    try {
-      const [surahResponse, map] = await Promise.all([
-        fetch(`${deps.quranApi}/surah/${surahNo}/quran-uthmani`).then(r => { if (!r.ok) throw new Error('تعذر تحميل نص القرآن'); return r.json(); }),
-        fetchBook(slug, surahNo)
-      ]);
-      if (requestId !== state.requestId) return;
-      state.surah = surahResponse.data;
-      state.ayahMap = map;
-      const select = el('ir_ayah'), previous = select.value;
-      select.innerHTML = '<option value="all">جميع آيات السورة (' + deps.toArNum(state.surah.ayahs.length) + ')</option>' + state.surah.ayahs.map(a => `<option value="${a.numberInSurah}">الآية ${deps.toArNum(a.numberInSurah)}</option>`).join('');
-      if (previous && (previous === 'all' || state.surah.ayahs.some(a => String(a.numberInSurah) === previous))) select.value = previous;
-      render();
-    } catch (error) {
-      if (requestId !== state.requestId) return;
-      host.innerHTML = `<div class="err">تعذر تحميل بيانات الإعراب. قد يكون المصدر لا يحتوي على هذه السورة أو أن الاتصال غير متاح. <span class="irx-muted">${escapeHtml(error.message || '')}</span></div>`;
+    const selected=String(el('ir_surah').value||'all'),slug=el('ir_book').value,requestId=++state.requestId,host=el('ir_out'),ayahSelect=el('ir_ayah');
+    state.allMode=selected==='all';state.surah=null;state.ayahMap={};
+    if(state.allMode){
+      ayahSelect.disabled=true;ayahSelect.innerHTML='<option value="all">جميع آيات القرآن الكريم</option>';host.innerHTML='<div class="card">جارٍ تحميل نص القرآن الكريم كاملاً…</div>';
+      try{const r=await fetch(deps.quranApi+'/quran/quran-uthmani');if(!r.ok)throw new Error('HTTP '+r.status);const p=await r.json(),surahs=p?.data?.surahs;if(!Array.isArray(surahs)||surahs.length!==114)throw new Error('استجابة مصدر القرآن غير مكتملة؛ لم يتم العثور على السور الـ١١٤.');if(requestId!==state.requestId)return;state.allSurahs=surahs;state.allMaps={};renderAll();}
+      catch(e){if(requestId!==state.requestId)return;host.innerHTML='<div class="err">تعذر تحميل نص القرآن كاملاً. <span class="irx-muted">'+escapeHtml(e.message||'')+'</span></div>';}return;
     }
+    ayahSelect.disabled=false;const sn=Number(selected);host.innerHTML='<div class="card">جارٍ تحميل نص الآيات والإعراب من المصدر المحدد…</div>';
+    try{const [sr,map]=await Promise.all([fetch(deps.quranApi+'/surah/'+sn+'/quran-uthmani').then(r=>{if(!r.ok)throw new Error('تعذر تحميل نص القرآن');return r.json();}),fetchBook(slug,sn)]);if(requestId!==state.requestId)return;state.surah=sr.data;state.ayahMap=map;const sel=el('ir_ayah'),prev=sel.value;sel.innerHTML='<option value="all">جميع آيات السورة ('+deps.toArNum(state.surah.ayahs.length)+')</option>'+state.surah.ayahs.map(a=>'<option value="'+a.numberInSurah+'">الآية '+deps.toArNum(a.numberInSurah)+'</option>').join('');if(prev&&(prev==='all'||state.surah.ayahs.some(a=>String(a.numberInSurah)===prev)))sel.value=prev;render();}
+    catch(e){if(requestId!==state.requestId)return;host.innerHTML='<div class="err">تعذر تحميل بيانات الإعراب. <span class="irx-muted">'+escapeHtml(e.message||'')+'</span></div>';}
   }
 
   function init(options) {
@@ -1242,7 +1261,7 @@ document.addEventListener('keydown',function(e){
         const tab = event.target.closest('[data-irx-tab]');
         if (tab) showTab(tab);
         const play = event.target.closest('[data-irx-play]');
-        if (play) deps.playAyah(Number(play.dataset.irxPlay));
+        if (play) { event.preventDefault(); deps.playAyah(Number(play.dataset.irxPlay),Number(play.dataset.irxSurah||0),Number(play.dataset.irxAyah||0)); }
       });
     }
   }
@@ -1695,7 +1714,7 @@ const BASMALA_AUDIO='https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmu
 let curSurahAyahs=[],curSurahTs=[],curActiveAyah=null,curSurahNum=0,curBasmala=null,basmalaDone=false,curIrabSurah=null,curIrabMap={},irabCache={};
 el('ir_book').innerHTML=IRAB_BOOKS.map(b=>'<option value="'+b.slug+'">'+esc(b.title)+' — '+esc(b.author)+'</option>').join('');
 async function initSurahLists(){let list=[];try{const d=await (await fetch(QR+'/surah')).json();list=d.data||[];}catch{}if(list.length)populateSurahLists(list);if(!navigator.onLine||!list.length){const saved=await offlineGet(QR+'/quran/quran-uthmani');if(saved){try{const d=JSON.parse(saved.body);qrQuranData=d.data;if(!list.length){list=d.data?.surahs||[];if(list.length)populateSurahLists(list.map(x=>({number:x.number,name:x.name})));}}catch{}}}}
-function populateSurahLists(list){el('qr_surah').innerHTML='<option value="">— اختر السورة —</option>'+list.map(s=>'<option value="'+s.number+'">'+toArNum(s.number)+' - '+s.name+'</option>').join('');el('ir_surah').innerHTML=list.map(s=>'<option value="'+s.number+'">'+toArNum(s.number)+' - '+s.name+'</option>').join('');}
+function populateSurahLists(list){el('qr_surah').innerHTML='<option value="">— اختر السورة —</option>'+list.map(s=>'<option value="'+s.number+'">'+toArNum(s.number)+' - '+s.name+'</option>').join('');el('ir_surah').innerHTML='<option value="all">كل سور القرآن الكريم (١١٤)</option>'+list.map(s=>'<option value="'+s.number+'">'+toArNum(s.number)+' - '+s.name+'</option>').join('');}
 initSurahLists();
 function hasSeparateBasmala(num){return Boolean(num&&num!==1&&num!==9);}
 function setBasmalaHighlight(on){const b=el('qr_basmala');if(b)b.classList.toggle('active',Boolean(on));}
@@ -1805,14 +1824,18 @@ function playAyahSeq(g,inS){
 }
 async function downloadQuranForOffline(){const btn=document.querySelector('#p-quran button[onclick="downloadQuranForOffline()"]');if(!navigator.onLine){el('qr_out').innerHTML='<div class="err">يلزم الاتصال بالإنترنت لتنزيل القرآن لأول مرة.</div>';return;}if(btn){btn.disabled=true;btn.textContent='جارٍ التنزيل…';}try{const r=await fetch(QR+'/quran/quran-uthmani');if(!r.ok)throw new Error('download_failed');const d=await r.json();if(!d.data?.surahs?.length)throw new Error('invalid_data');qrQuranData=d.data;qrFull=[];d.data.surahs.forEach(s=>s.ayahs.forEach(a=>qrFull.push({s:s.name,n:a.numberInSurah,g:a.number,t:String(a.text||'').replace(/\uFEFF/g,'').trim()})));populateSurahLists(d.data.surahs.map(x=>({number:x.number,name:x.name})));el('qr_out').innerHTML='<div class="card gold">تم تنزيل نص القرآن الكريم كاملاً وحفظه محلياً لهذا المتصفح. عدد السور: ١١٤. يمكنك الآن تصفحه والبحث فيه دون اتصال. الترتيل الصوتي غير مشمول بهذا التنزيل.</div>';}catch{el('qr_out').innerHTML='<div class="err">تعذّر تنزيل النص. تحقق من الاتصال ثم أعد المحاولة.</div>';}finally{if(btn){btn.disabled=false;btn.textContent='تنزيل نص القرآن';}}}
 async function searchQuran(){
-  const q=el('qr_q').value.trim();if(!q)return;
+  const q=el('qr_q').value.trim();if(!q){el('qr_out').innerHTML='<div class="card">اكتب كلمة أو عبارة للبحث.</div>';return;}
   const script=el('qr_script').value,whole=el('qr_mode').value==='exact';
-  if(!qrFull){if(!qrQuranData){const d=await (await fetch(QR+'/quran/quran-uthmani')).json();qrQuranData=d.data;}qrFull=[];qrQuranData.surahs.forEach(s=>s.ayahs.forEach(a=>qrFull.push({s:s.name,n:a.numberInSurah,g:a.number,t:String(a.text||'').replace(/\uFEFF/g,'').trim()})));}
-  const m=[];
-  for(const x of qrFull){const r=findQrMatches(x.t,q,script,whole);if(r.length){m.push({...x,r});if(m.length>=120)break;}}
-  el('qr_out').innerHTML='<div style="font-size:.8rem;color:var(--muted);margin-bottom:8px">النتائج المعروضة: '+toArNum(m.length)+'</div>'+(m.length?m.map(a=>'<div class="ev-row"><div><small style="color:var(--gold);font-weight:700">'+esc(a.s)+' · الآية '+toArNum(a.n)+'</small><div class="quran-text">'+renderQrHit(a.t,a.r)+'<span class="ayah-orn">﴿'+toArNum(a.n)+'﴾</span></div></div><button class="btn btn-alt" onclick="playAyah('+a.g+')">▶</button></div>').join(''):'<div class="card">لا توجد نتائج مطابقة لهذا الرسم.</div>');
+  try{if(!qrFull){if(!qrQuranData){const r=await fetch(QR+'/quran/quran-uthmani');if(!r.ok)throw new Error('تعذر تحميل نص القرآن.');qrQuranData=(await r.json()).data;}qrFull=[];(qrQuranData?.surahs||[]).forEach(s=>(s.ayahs||[]).forEach(a=>qrFull.push({s:s.name,n:a.numberInSurah,g:a.number,surahNo:s.number,t:String(a.text||'').replace(/\uFEFF/g,'').trim()})));}
+  const results=[],seen=new Set();for(const a of qrFull){const ranges=findQrMatches(a.t,q,script,whole);if(!ranges.length)continue;const k=String(a.g||a.s+':'+a.n);if(seen.has(k))continue;seen.add(k);results.push({...a,r:ranges});}
+  el('qr_out').innerHTML='<div style="font-size:.8rem;color:var(--muted);margin-bottom:8px">عدد مواضع الآيات: '+toArNum(results.length)+' · '+(whole?'كلمة مستقلة':'جزء من كلمة')+'</div>'+(results.length?results.map(a=>'<div class="ev-row"><div><small style="color:var(--gold);font-weight:700">'+esc(a.s)+' · الآية '+toArNum(a.n)+'</small><div class="quran-text">'+renderQrHit(a.t,a.r)+'<span class="ayah-orn">﴿'+toArNum(a.n)+'﴾</span></div></div><button class="btn btn-alt" onclick="playAyah('+a.g+','+a.surahNo+','+a.n+')">▶</button></div>').join(''):'<div class="card">لا توجد نتائج مطابقة لهذا الرسم في نص القرآن.</div>');
+  }catch(e){el('qr_out').innerHTML='<div class="err">'+esc(e.message||'حدث خطأ أثناء البحث.')+'</div>';}
 }
-function playAyah(g){const au=el('qr_surah_audio');if(au&&!au.paused)au.pause();if(curAudio)curAudio.pause();curAudio=new Audio('https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/'+g+'.mp3');curAudio.play();}
+const ayahChapterAudioCache=new Map();
+function locateAyahInQuran(globalNo){const surahs=qrQuranData?.surahs;if(Array.isArray(surahs))for(const s of surahs){const a=(s.ayahs||[]).find(x=>Number(x.number)===globalNo);if(a)return{surah:Number(s.number),ayah:Number(a.numberInSurah)};}return null;}
+async function getChapterAudioData(surahNo){if(ayahChapterAudioCache.has(surahNo))return ayahChapterAudioCache.get(surahNo);const task=(async()=>{const r=await fetch('https://api.quran.com/api/v4/chapter_recitations/2/'+surahNo+'?segments=true');if(!r.ok)throw new Error('تعذر الوصول إلى بيانات الترتيل.');const p=await r.json(),f=p?.audio_file;if(!f?.audio_url)throw new Error('مصدر الترتيل لا يحتوي على ملف صوتي.');const timestamps=(f.timestamps||[]).map(t=>({ayah:parseInt(String(t.verse_key||'').split(':')[1]||'0',10),from:Number(t.timestamp_from)||0,to:Number(t.timestamp_to)||0})).filter(t=>t.ayah>0&&t.to>t.from);if(!timestamps.length)throw new Error('تعذر تحديد موضع الآية داخل الترتيل.');return{url:f.audio_url,timestamps,audio:null};})();ayahChapterAudioCache.set(surahNo,task);try{return await task;}catch(e){ayahChapterAudioCache.delete(surahNo);throw e;}}
+function showAyahPlaybackMessage(message){const host=el('ir_out');if(!host)return;let n=host.querySelector('[data-irx-global-audio-status]');if(!n){n=document.createElement('div');n.dataset.irxGlobalAudioStatus='';n.className='err';n.setAttribute('role','status');n.style.cssText='display:block;margin:10px 0';host.prepend(n);}n.textContent=message;}
+async function playAyah(g,surahNo,ayahNo){const globalNo=Number(g);if(!Number.isInteger(globalNo)||globalNo<1||globalNo>6236){showAyahPlaybackMessage('رقم الآية غير صالح للتشغيل.');return;}const au=el('qr_surah_audio');if(au&&!au.paused)au.pause();if(curBasmala)stopBasmala();if(curAudio){curAudio.pause();curAudio=null;}try{let loc=null;const sn=Number(surahNo),an=Number(ayahNo);if(Number.isInteger(sn)&&sn>=1&&sn<=114&&Number.isInteger(an)&&an>=1&&an<=286)loc={surah:sn,ayah:an};else loc=locateAyahInQuran(globalNo);if(!loc)throw new Error('تعذر تحديد السورة والآية لهذه النتيجة.');const data=await getChapterAudioData(loc.surah),seg=data.timestamps.find(t=>t.ayah===loc.ayah);if(!seg)throw new Error('لم يتوفر توقيت صوتي لهذه الآية في ملف السورة.');if(!data.audio){data.audio=new Audio();data.audio.preload='metadata';data.audio.src=data.url;data.audio.load();}const audio=data.audio;if(curAudio&&curAudio!==audio)curAudio.pause();curAudio=audio;audio.pause();if(audio.readyState<1)await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{clean();reject(new Error('استغرق تجهيز الصوت وقتاً أطول من المتوقع.'));},12000);const clean=()=>{clearTimeout(timer);audio.removeEventListener('loadedmetadata',ok);audio.removeEventListener('error',bad);};const ok=()=>{clean();resolve();},bad=()=>{clean();reject(new Error('تعذر تحميل ملف الترتيل من المصدر الصوتي.'));};audio.addEventListener('loadedmetadata',ok,{once:true});audio.addEventListener('error',bad,{once:true});});const start=seg.from/1000,end=seg.to/1000;audio.currentTime=Math.max(0,start);audio.ontimeupdate=()=>{if(curAudio===audio&&audio.currentTime>=end){audio.pause();audio.ontimeupdate=null;}};audio.onplaying=()=>{const n=el('ir_out')?.querySelector('[data-irx-global-audio-status]');if(n)n.textContent='يُتلى الآن — عبد الباسط عبد الصمد';};await audio.play();}catch(e){showAyahPlaybackMessage(e.message||'تعذر تحميل الترتيل. تحقق من اتصال الإنترنت.');}}
 
 function normArSimple(s){return String(s||'').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E8\u06EA-\u06ED\u0640\uFEFF]/g,'').replace(/[\u0623\u0625\u0622\u0671]/g,'\u0627').replace(/\u0649/g,'\u064A').replace(/[\u0624\u0626]/g,c=>c==='\u0624'?'\u0648':'\u064A').replace(/\u0629/g,'\u0647').trim();}
 function fmtIrabHtml(t){
