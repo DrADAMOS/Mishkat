@@ -1073,7 +1073,7 @@ document.addEventListener('keydown',function(e){
         </div>
         <div class="grid2" style="margin-bottom:12px">
           <div class="field" style="margin:0"><label>نوع الرسم</label><select id="qr_script" onchange="onScriptChange()"><option value="uthmani">الرسم القرآني (قرءان، صلوة)</option><option value="inclusive">شامل (قرآني + إملائي)</option><option value="tashkeel">بالتشكيل العثماني</option></select></div>
-          <div class="field" style="margin:0"><label>نطاق المطابقة</label><select id="qr_mode"><option value="partial">جزء من كلمة</option><option value="exact">كلمة مستقلة</option></select></div>
+          <div class="field" style="margin:0"><label>نطاق المطابقة</label><select id="qr_mode"><option value="exact" selected>كلمة مستقلة</option><option value="partial">جزء من كلمة</option></select></div>
         </div>
         <div id="qr_out"></div>
       </div>
@@ -2069,18 +2069,41 @@ function playAyahSeq(g,inS){
 }
 async function downloadQuranForOffline(){const btn=document.querySelector('#p-quran button[onclick="downloadQuranForOffline()"]');if(!navigator.onLine){el('qr_out').innerHTML='<div class="err">يلزم الاتصال بالإنترنت لتنزيل القرآن لأول مرة.</div>';return;}if(btn){btn.disabled=true;btn.textContent='جارٍ التنزيل…';}try{const r=await fetch(QR+'/quran/quran-uthmani');if(!r.ok)throw new Error('download_failed');const d=await r.json();if(!d.data?.surahs?.length)throw new Error('invalid_data');qrQuranData=d.data;qrFull=[];d.data.surahs.forEach(s=>s.ayahs.forEach(a=>qrFull.push({s:s.name,n:a.numberInSurah,g:a.number,t:String(a.text||'').replace(/\uFEFF/g,'').trim()})));populateSurahLists(d.data.surahs.map(x=>({number:x.number,name:x.name})));el('qr_out').innerHTML='<div class="card gold">تم تنزيل نص القرآن الكريم كاملاً وحفظه محلياً لهذا المتصفح. عدد السور: ١١٤. يمكنك الآن تصفحه والبحث فيه دون اتصال. الترتيل الصوتي غير مشمول بهذا التنزيل.</div>';}catch{el('qr_out').innerHTML='<div class="err">تعذّر تنزيل النص. تحقق من الاتصال ثم أعد المحاولة.</div>';}finally{if(btn){btn.disabled=false;btn.textContent='تنزيل نص القرآن';}}}
 async function searchQuran(){
-  const q=el('qr_q').value.trim();if(!q)return;
+  const q=el('qr_q').value.trim();
+  if(!q){el('qr_out').innerHTML='<div class="card">اكتب كلمة أو عبارة للبحث.</div>';return;}
   const script=el('qr_script').value,whole=el('qr_mode').value==='exact';
   try{
     if(!qrFull){
-      if(!qrQuranData){const cached=await offlineGet(QR+'/quran/quran-uthmani');if(cached){qrQuranData=JSON.parse(cached.body).data;}}
-      if(!qrQuranData){if(!navigator.onLine)throw new Error('offline_missing');const d=await (await fetch(QR+'/quran/quran-uthmani')).json();qrQuranData=d.data;}
-      qrFull=[];qrQuranData.surahs.forEach(s=>s.ayahs.forEach(a=>qrFull.push({s:s.name,n:a.numberInSurah,g:a.number,t:String(a.text||'').replace(/\uFEFF/g,'').trim()})));
+      if(!qrQuranData){
+        const cached=await offlineGet(QR+'/quran/quran-uthmani');
+        if(cached)qrQuranData=JSON.parse(cached.body).data;
+      }
+      if(!qrQuranData){
+        if(!navigator.onLine)throw new Error('نص القرآن غير محفوظ لهذا المتصفح بعد. اتصل بالإنترنت ونزّل حزمة العمل دون إنترنت أولاً.');
+        const response=await fetch(QR+'/quran/quran-uthmani');
+        if(!response.ok)throw new Error('تعذّر تحميل نص القرآن.');
+        qrQuranData=(await response.json()).data;
+      }
+      qrFull=[];
+      (qrQuranData?.surahs||[]).forEach(surah=>(surah.ayahs||[]).forEach(ayah=>{
+        qrFull.push({s:surah.name,n:ayah.numberInSurah,g:ayah.number,t:String(ayah.text||'').replace(/\uFEFF/g,'').trim()});
+      }));
     }
-  }catch{el('qr_out').innerHTML='<div class="err">نص القرآن غير محفوظ لهذا المتصفح بعد. اتصل بالإنترنت واضغط «تنزيل حزمة العمل دون إنترنت» أولاً.</div>';return;}
-  const m=[];
-  for(const x of qrFull){const r=findQrMatches(x.t,q,script,whole);if(r.length){m.push({...x,r});if(m.length>=120)break;}}
-  el('qr_out').innerHTML='<div style="font-size:.8rem;color:var(--muted);margin-bottom:8px">النتائج المعروضة: '+toArNum(m.length)+'</div>'+(m.length?m.map(a=>'<div class="ev-row"><div><small style="color:var(--gold);font-weight:700">'+esc(a.s)+' · الآية '+toArNum(a.n)+'</small><div class="quran-text">'+renderQrHit(a.t,a.r)+'<span class="ayah-orn">﴿'+toArNum(a.n)+'﴾</span></div></div><button class="btn btn-alt" onclick="playAyah('+a.g+')">▶</button></div>').join(''):'<div class="card">لا توجد نتائج مطابقة لهذا الرسم.</div>');
+    const results=[],seen=new Set();
+    for(const ayah of qrFull){
+      const ranges=findQrMatches(ayah.t,q,script,whole);
+      if(!ranges.length)continue;
+      const key=String(ayah.g||ayah.s+':'+ayah.n);
+      if(seen.has(key))continue;
+      seen.add(key);
+      results.push({...ayah,r:ranges});
+    }
+    const modeLabel=whole?'مطابقة كلمة مستقلة':'مطابقة جزء من كلمة';
+    el('qr_out').innerHTML='<div style="font-size:.8rem;color:var(--muted);margin-bottom:8px">عدد مواضع الآيات: '+toArNum(results.length)+' · '+modeLabel+'</div>'+
+      (results.length?results.map(a=>'<div class="ev-row"><div><small style="color:var(--gold);font-weight:700">'+esc(a.s)+' · الآية '+toArNum(a.n)+'</small><div class="quran-text">'+renderQrHit(a.t,a.r)+'<span class="ayah-orn">﴿'+toArNum(a.n)+'﴾</span></div></div><button class="btn btn-alt" onclick="playAyah('+a.g+')">▶</button></div>').join(''):'<div class="card">لا توجد نتائج مطابقة لهذا الرسم في نص القرآن.</div>');
+  }catch(error){
+    el('qr_out').innerHTML='<div class="err">'+esc(error?.message||'حدث خطأ أثناء البحث في القرآن الكريم.')+'</div>';
+  }
 }
 function playAyah(g){if(!navigator.onLine){el('qr_out').insertAdjacentHTML('afterbegin','<div class="err">الترتيل الصوتي يحتاج إلى اتصال بالإنترنت؛ نص الآية متاح دون اتصال.</div>');return;}const au=el('qr_surah_audio');if(au&&!au.paused)au.pause();if(curAudio)curAudio.pause();curAudio=new Audio('https://cdn.islamic.network/quran/audio/192/ar.abdulbasitmurattal/'+g+'.mp3');curAudio.play();}
 
