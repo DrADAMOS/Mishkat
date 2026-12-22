@@ -980,7 +980,7 @@ document.addEventListener('keydown',function(e){
 
       <div class="panel" id="p-hijri">
         <div class="grid2">
-          <div class="field"><label>ميلادي ← هجري</label><input id="hj_g" type="date"></div>
+          <div class="field"><label for="hj_g">التاريخ الميلادي (يوم/شهر/سنة)</label><input id="hj_g" type="text" inputmode="numeric" dir="ltr" style="direction:ltr;text-align:left" autocomplete="off" placeholder="DD/MM/YYYY" maxlength="10"></div>
           <div class="field" style="display:flex;align-items:end"><button class="btn" onclick="convG2H()">تحويل إلى هجري</button></div>
         </div>
         <div class="grid3">
@@ -1617,18 +1617,49 @@ function calcLayl(){
 }
 calcLayl();
 
+async function parseHijriToolGregorianInput(value){
+  const s=String(value||'').trim().replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+  const m=s.match(/^(\\d{1,2})[\\/\\\\.\\-](\\d{1,2})[\\/\\\\.\\-](\\d{4})$/);
+  if(!m)throw new Error('أدخل التاريخ بصيغة يوم/شهر/سنة، مثال: 22/10/2026.');
+  const day=Number(m[1]),month=Number(m[2]),year=Number(m[3]);
+  const d=new Date(Date.UTC(year,month-1,day));
+  if(year<1||month<1||month>12||day<1||d.getUTCFullYear()!==year||d.getUTCMonth()!==month-1||d.getUTCDate()!==day)throw new Error('التاريخ الميلادي غير صحيح.');
+  return String(year).padStart(4,'0')+'-'+String(month).padStart(2,'0')+'-'+String(day).padStart(2,'0');
+}
+function showHijriToolError(error){
+  el('hj_out').innerHTML='<div class="err" role="alert" style="display:block;margin-top:12px">'+esc(error?.message||'تعذّر تحويل التاريخ. تحقق من المدخلات والاتصال ثم أعد المحاولة.')+'</div>';
+}
 async function convG2H(){
-  const val=el('hj_g').value;if(!val){el('hj_out').innerHTML='<div class="err">اختر التاريخ الميلادي أولاً.</div>';return;}
-  const p=val.split('-').map(Number),h=localHijriParts(new Date(p[0],p[1]-1,p[2],12));
-  el('hj_out').innerHTML='<div class="card gold" style="margin-top:14px"><b>'+esc(hijriLabel(h))+'</b> · '+esc(fmtDMY(val))+' م<small style="display:block;color:var(--muted);margin-top:5px">تحويل محلي وفق '+esc(h.calendar||'التقويم الهجري المتاح في المتصفح')+' — لا يحتاج إلى إنترنت.</small></div>';
+  const btn=document.querySelector('[onclick="convG2H()"]');
+  try{
+    const date=parseHijriToolGregorianInput(el('hj_g').value);
+    if(btn){btn.disabled=true;btn.textContent='جارٍ التحويل…';}
+    el('hj_out').textContent='';
+    const r=await api('/hijri',{date});
+    if(!r||!r.gregorian||!r.formatted?.ar)throw new Error('خدمة التقويم أعادت استجابة غير مكتملة.');
+    el('hj_out').innerHTML='<div class="card gold" style="margin-top:14px"><b>'+esc(r.formatted.ar)+'</b> · '+esc(fmtDMY(r.gregorian))+' م</div>';
+  }catch(error){showHijriToolError(error);}
+  finally{if(btn){btn.disabled=false;btn.textContent='تحويل إلى هجري';}}
 }
 async function convH2G(){
-  const hy=+el('hj_hy').value,hm=+el('hj_hm').value,hd=+el('hj_hd').value;
-  const g=findGregorianForHijriClamped(hy,hm,hd);
-  if(!g){el('hj_out').innerHTML='<div class="err">التاريخ غير موجود في التقويم المحلي أو لا يدعمه المتصفح.</div>';return;}
-  const iso=isoLocalDate(g),h={y:hy,m:hm,d:Math.min(hd,localHijriParts(g).d)};
-  el('hj_out').innerHTML='<div class="card gold" style="margin-top:14px"><b>'+esc(fmtDMY(iso))+' م</b> · '+esc(hijriLabel(h))+'<small style="display:block;color:var(--muted);margin-top:5px">تحويل محلي دون إنترنت. قد يختلف عن تقويم بلدك أو ثبوت الرؤية بيوم.</small></div>';
+  const btn=document.querySelector('[onclick="convH2G()"]');
+  try{
+    const hd=Number(el('hj_hd').value),hm=Number(el('hj_hm').value),hy=Number(el('hj_hy').value);
+    if(!Number.isInteger(hd)||!Number.isInteger(hm)||!Number.isInteger(hy)||hd<1||hd>30||hm<1||hm>12||hy<1)throw new Error('تحقق من اليوم والشهر والسنة الهجرية.');
+    if(btn){btn.disabled=true;btn.textContent='جارٍ التحويل…';}
+    el('hj_out').textContent='';
+    // Same conversion endpoint and parameter contract used by the comprehensive Mishkat version.
+    const r=await api('/hijri',{hy:String(hy),hm:String(hm),hd:String(hd)});
+    if(!r||!r.gregorian)throw new Error('خدمة التقويم لم تُرجع تاريخاً ميلادياً صالحاً.');
+    el('hj_out').innerHTML='<div class="card gold" style="margin-top:14px"><b>'+esc(fmtDMY(r.gregorian))+' م</b> · '+esc(r.formatted?.ar||(''+hd+'/'+hm+'/'+hy+' هـ'))+'</div>';
+  }catch(error){showHijriToolError(error);}
+  finally{if(btn){btn.disabled=false;btn.textContent='تحويل إلى ميلادي';}}
 }
+const hjGregorianInput=el('hj_g');
+if(hjGregorianInput)hjGregorianInput.addEventListener('input',()=>{
+  const digits=hjGregorianInput.value.replace(/[^0-9٠-٩۰-۹]/g,'').slice(0,8);
+  hjGregorianInput.value=digits.length>4?digits.slice(0,2)+'/'+digits.slice(2,4)+'/'+digits.slice(4):digits.length>2?digits.slice(0,2)+'/'+digits.slice(2):digits;
+});
 
 async function loadEvents(){const d=await api('/events',{upcoming:'20'});evCache=d.events||[];renderEvents();}
 function renderEvents(){const f=el('ev_f').value;el('ev_out').innerHTML=evCache.filter(e=>!f||e.type===f).map(e=>'<div class="ev-row"><div><b>'+esc(e.title?.ar)+'</b><div style="font-size:.8rem">'+esc(fmtDMY(e.gregorian))+' م</div></div><span class="num">بعد '+e.daysUntil+' يوم</span></div>').join('');}
